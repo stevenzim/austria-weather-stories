@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vienna Weather 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+/* Layout: one reading column, a row of four headline figures, then four short chapters
+   (temperature, records, rain, Austria), each with at most one small chart. */
+:root {
+  --bg: #f2f4f6;
+  --surface: #ffffff;
+  --ink: #18212b;
+  --muted: #5a6572;
+  --line: #d8dee5;
+  --heat: #b2381f;
+  --heat-soft: #f3d9d1;
+  --dry: #8f6410;
+  --rain: #2c6290;
+  --neutral-mark: #9aa6b3;
+  --display: "Young Serif", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151b; --surface: #18202a; --ink: #e7ebf0; --muted: #9ba6b2; --line: #2a3541;
+    --heat: #f0805f; --heat-soft: #3a2420; --dry: #d9a744; --rain: #72a9d8; --neutral-mark: #5f6d7b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151b; --surface: #18202a; --ink: #e7ebf0; --muted: #9ba6b2; --line: #2a3541;
+  --heat: #f0805f; --heat-soft: #3a2420; --dry: #d9a744; --rain: #72a9d8; --neutral-mark: #5f6d7b;
+  color-scheme: dark;
+}
+html[data-lang="en"] [lang="de"], html[data-lang="de"] [lang="en"] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 1.05rem; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 48px; }
+header { display: grid; gap: 10px; }
+.topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.eyebrow { font-family: var(--data); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.langs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.langs button { font: 600 .85rem var(--body); padding: 5px 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button:focus-visible { outline: 2px solid var(--rain); outline-offset: 2px; }
+h1 { font: 400 clamp(2.1rem, 6vw, 3.3rem)/1.08 var(--display); margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--heat); }
+.lede { margin: 0; max-width: 62ch; color: var(--muted); font-size: 1.1rem; }
+h2 { font: 400 1.6rem/1.2 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 700 1rem/1.3 var(--body); margin: 0; }
+p { margin: 0; max-width: 65ch; }
+section { display: grid; gap: 18px; }
+.num { font-family: var(--data); font-variant-numeric: tabular-nums; }
+.small { font-size: .9rem; color: var(--muted); }
+
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.tile .big { font: 400 clamp(1.9rem, 5.5vw, 2.6rem)/1 var(--display); }
+.tile.heat .big { color: var(--heat); }
+.tile.dry .big { color: var(--dry); }
+.tile .what { font-weight: 700; }
+.tile p { font-size: .95rem; color: var(--muted); }
+
+.measures { display: grid; gap: 12px; }
+.measure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4px 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+.measure:last-child { border-bottom: 1px solid var(--line); }
+.measure .rank { font: 400 1.5rem/1.15 var(--display); }
+.measure .rank small { display: block; font: 400 .9rem var(--body); color: var(--muted); margin-top: 4px; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; font-size: .95rem; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: right; }
+.facts dd.need { color: var(--heat); font-weight: 600; }
+
+.chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.tabs button { font: 600 .85rem var(--body); padding: 4px 11px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.tabs button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--data); font-size: 11px; fill: var(--muted); }
+svg .lbl-strong { fill: var(--ink); font-weight: 500; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font: 500 .8rem var(--body); padding: 5px 8px; border-radius: 5px; z-index: 5; white-space: nowrap; }
+
+.strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.month { display: grid; gap: 4px; justify-items: center; align-content: end; }
+.month .dots { display: flex; flex-direction: column-reverse; gap: 3px; align-items: center; min-height: 140px; justify-content: flex-start; }
+.dot { width: 11px; height: 11px; border-radius: 50%; border: 0; padding: 0; }
+.dot.tmax { background: var(--heat); }
+.dot.tmin { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--heat); }
+.dot.rr { background: var(--rain); border-radius: 2px; }
+.month .m { font: 500 .72rem var(--data); color: var(--muted); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .88rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.trio > div { display: grid; gap: 2px; align-content: start; padding-top: 10px; border-top: 2px solid var(--heat); min-width: 0; }
+.trio .v { font: 400 1.7rem/1.1 var(--display); }
+.trio p { font-size: .9rem; color: var(--muted); }
+
+.callout { border-left: 3px solid var(--rain); padding: 4px 0 4px 14px; display: grid; gap: 6px; }
+footer { display: grid; gap: 8px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+footer p { max-width: 75ch; }
+
+@media (max-width: 560px) {
+  .measure { grid-template-columns: minmax(0, 1fr); }
+  .trio { grid-template-columns: minmax(0, 1fr); }
+  .month .dots { min-height: 120px; }
+  .dot { width: 9px; height: 9px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .langs button, .tabs button { transition: background .15s, color .15s, border-color .15s; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="topline">
+      <span class="eyebrow"><span lang="en">Wien Hohe Warte · 1 January to 18 December 2026</span><span lang="de">Wien Hohe Warte · 1. Jänner bis 18. Dezember 2026</span></span>
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-de" data-lang="de" aria-pressed="false">DE</button>
+      </div>
+    </div>
+    <h1><span lang="en">Vienna's 2026: the <em>hottest summer</em> it has measured, and the driest two years.</span><span lang="de">Wiens 2026: der <em>heißeste Sommer</em> der Messgeschichte und die trockensten zwei Jahre.</span></h1>
+    <p class="lede"><span lang="en">A few numbers from the weather station on the Hohe Warte in Döbling, whose daily record goes back to 1871. December's last two weeks are still to come, so some of this is "so far".</span><span lang="de">Ein paar Zahlen von der Wetterstation auf der Hohen Warte in Döbling, deren tägliche Messreihe bis 1871 zurückreicht. Die letzten zwei Dezemberwochen fehlen noch, manches ist also ein Zwischenstand.</span></p>
+  </header>
+
+  <section aria-label="Headlines">
+    <div class="tiles">
+      <div class="tile heat">
+        <span class="big num-d">39,8 °C</span>
+        <span class="what"><span lang="en">The hottest day ever measured here</span><span lang="de">Der heißeste je hier gemessene Tag</span></span>
+        <p><span lang="en">4 August. The old record, 38.5 °C from 2013, fell twice: 39.7 °C on 28 June, then 39.8 °C.</span><span lang="de">Am 4. August. Der alte Rekord von 38,5 °C aus 2013 fiel zweimal: 39,7 °C am 28. Juni, dann 39,8 °C.</span></p>
+      </div>
+      <div class="tile heat">
+        <span class="big">51</span>
+        <span class="what"><span lang="en">Hot days of 30 °C or more</span><span lang="de">Hitzetage mit 30 °C oder mehr</span></span>
+        <p><span lang="en">A record. The old one was 45, in 2024. A typical year (1991–2020) has 21.</span><span lang="de">Rekord. Der alte lag bei 45, im Jahr 2024. Ein typisches Jahr (1991–2020) hat 21.</span></p>
+      </div>
+      <div class="tile heat">
+        <span class="big">35</span>
+        <span class="what"><span lang="en">Days that set a heat record for their date</span><span lang="de">Tage mit einem Wärmerekord für ihr Datum</span></span>
+        <p><span lang="en">22 days were the hottest and 13 nights the warmest for their date in 146 years. Not a single cold record.</span><span lang="de">22 Tage waren die heißesten und 13 Nächte die wärmsten ihres Datums seit 146 Jahren. Kein einziger Kälterekord.</span></p>
+      </div>
+      <div class="tile dry">
+        <span class="big"><span lang="en">922 mm</span><span lang="de">922 mm</span></span>
+        <span class="what"><span lang="en">Rain in two years, the least on record</span><span lang="de">Niederschlag in zwei Jahren, so wenig wie nie</span></span>
+        <p><span lang="en">December 2024 to November 2026: about two-thirds of a normal two years.</span><span lang="de">Dezember 2024 bis November 2026: etwa zwei Drittel von zwei normalen Jahren.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-temp">
+    <h2 id="h-temp"><span lang="en">Will 2026 be the warmest year?</span><span lang="de">Wird 2026 das wärmste Jahr?</span></h2>
+    <p><span lang="en">Almost certainly not. 2024 holds all three records, and the second half of December is the coldest stretch of the year. To catch 2024, the 13 days from 19 to 31 December would need summer temperatures.</span><span lang="de">So gut wie sicher nicht. 2024 hält alle drei Rekorde, und die zweite Dezemberhälfte ist die kälteste Zeit des Jahres. Um 2024 einzuholen, bräuchten die 13 Tage vom 19. bis 31. Dezember sommerliche Temperaturen.</span></p>
+
+    <div class="measures">
+      <div class="measure">
+        <div>
+          <h3><span lang="en">Average daily high</span><span lang="de">Mittleres Tagesmaximum</span></h3>
+          <div class="rank"><span lang="en">Likely 3rd warmest</span><span lang="de">Wohl Platz 3</span><small><span lang="en">of 156 years; 2nd to 5th depending on the last days. About 0.6 °C short of 2024.</span><span lang="de">von 156 Jahren; je nach den letzten Tagen Platz 2 bis 5. Rund 0,6 °C unter 2024.</span></small></div>
+        </div>
+        <dl class="facts">
+          <dt><span lang="en">So far</span><span lang="de">Bisher</span></dt><dd class="num" data-n="17.9">17.9 °C</dd>
+          <dt><span lang="en">Record (2024)</span><span lang="de">Rekord (2024)</span></dt><dd class="num" data-n="17.9">17.9 °C</dd>
+          <dt><span lang="en">Needed 19–31 Dec</span><span lang="de">Nötig 19.–31. Dez.</span></dt><dd class="num need" data-n="20.4">20.4 °C</dd>
+          <dt><span lang="en">Normal 19–31 Dec</span><span lang="de">Normal 19.–31. Dez.</span></dt><dd class="num" data-n="3.6">3.6 °C</dd>
+          <dt><span lang="en">Likely final</span><span lang="de">Voraussichtlich</span></dt><dd class="num" data-n="17.3">17.3 °C</dd>
+        </dl>
+      </div>
+      <div class="measure">
+        <div>
+          <h3><span lang="en">Average temperature</span><span lang="de">Jahresmitteltemperatur</span></h3>
+          <div class="rank"><span lang="en">Likely 5th warmest</span><span lang="de">Wohl Platz 5</span><small><span lang="en">of 156 years; 5th to 7th. About 0.9 °C short of 2024.</span><span lang="de">von 156 Jahren; Platz 5 bis 7. Rund 0,9 °C unter 2024.</span></small></div>
+        </div>
+        <dl class="facts">
+          <dt><span lang="en">So far</span><span lang="de">Bisher</span></dt><dd class="num" data-n="13.2">13.2 °C</dd>
+          <dt><span lang="en">Record (2024)</span><span lang="de">Rekord (2024)</span></dt><dd class="num" data-n="13.6">13.6 °C</dd>
+          <dt><span lang="en">Needed 19–31 Dec</span><span lang="de">Nötig 19.–31. Dez.</span></dt><dd class="num need" data-n="25.7">25.7 °C</dd>
+          <dt><span lang="en">Normal 19–31 Dec</span><span lang="de">Normal 19.–31. Dez.</span></dt><dd class="num" data-n="1.3">1.3 °C</dd>
+          <dt><span lang="en">Likely final</span><span lang="de">Voraussichtlich</span></dt><dd class="num" data-n="12.8">12.8 °C</dd>
+        </dl>
+      </div>
+      <div class="measure">
+        <div>
+          <h3><span lang="en">Average nightly low</span><span lang="de">Mittleres Tagesminimum</span></h3>
+          <div class="rank"><span lang="en">Likely 8th warmest</span><span lang="de">Wohl Platz 8</span><small><span lang="en">of 156 years; 8th to 10th. About 1.1 °C short of 2024.</span><span lang="de">von 156 Jahren; Platz 8 bis 10. Rund 1,1 °C unter 2024.</span></small></div>
+        </div>
+        <dl class="facts">
+          <dt><span lang="en">So far</span><span lang="de">Bisher</span></dt><dd class="num" data-n="8.5">8.5 °C</dd>
+          <dt><span lang="en">Record (2024)</span><span lang="de">Rekord (2024)</span></dt><dd class="num" data-n="9.3">9.3 °C</dd>
+          <dt><span lang="en">Needed 19–31 Dec</span><span lang="de">Nötig 19.–31. Dez.</span></dt><dd class="num need" data-n="31.1">31.1 °C</dd>
+          <dt><span lang="en">Normal 19–31 Dec</span><span lang="de">Normal 19.–31. Dez.</span></dt><dd class="num" data-n="-1.1">−1.1 °C</dd>
+          <dt><span lang="en">Likely final</span><span lang="de">Voraussichtlich</span></dt><dd class="num" data-n="8.1">8.1 °C</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="small"><span lang="en">"So far" reads warm because the cold end of December is not in it yet: the average high to 18 December sits level with 2024's full-year record. "Likely final" assumes a normal end to December; the range runs from a very cold end (every day at its usual 1-in-10 cold level) to a very mild one.</span><span lang="de">„Bisher" wirkt warm, weil das kalte Dezemberende noch fehlt: Das mittlere Tagesmaximum bis 18. Dezember liegt gleichauf mit dem Ganzjahresrekord von 2024. „Voraussichtlich" setzt ein normales Dezemberende voraus; die Spanne reicht von einem sehr kalten Ende (jeder Tag so kalt wie sonst nur jedes zehnte Jahr) bis zu einem sehr milden.</span></p>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3><span lang="en">The ten warmest years, and where 2026 lands</span><span lang="de">Die zehn wärmsten Jahre und wo 2026 landet</span></h3>
+        <div class="tabs" role="group" aria-label="Measure">
+          <button type="button" id="tab-tmax" data-p="tmax" aria-pressed="true"><span lang="en">High</span><span lang="de">Maximum</span></button>
+          <button type="button" id="tab-tmean" data-p="tmean" aria-pressed="false"><span lang="en">Mean</span><span lang="de">Mittel</span></button>
+          <button type="button" id="tab-tmin" data-p="tmin" aria-pressed="false"><span lang="en">Low</span><span lang="de">Minimum</span></button>
+        </div>
+      </div>
+      <div id="rank-chart"></div>
+      <p class="small"><span lang="en">2026's line spans a very cold to a very mild end of December; the dot is a normal one.</span><span lang="de">Die Linie von 2026 reicht von einem sehr kalten bis zu einem sehr milden Dezemberende; der Punkt steht für ein normales.</span></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rec">
+    <h2 id="h-rec"><span lang="en">A record-setting summer</span><span lang="de">Ein Sommer der Rekorde</span></h2>
+    <p><span lang="en">June to August averaged a daily high of 30.1 °C, the first summer on record above 30 °C and well clear of 2024's 28.9 °C. Its average temperature, 23.9 °C, also beat 2024 (23.5 °C).</span><span lang="de">Juni bis August brachten ein mittleres Tagesmaximum von 30,1 °C: der erste Sommer der Messreihe über 30 °C, deutlich vor 2024 mit 28,9 °C. Auch die Mitteltemperatur von 23,9 °C übertraf 2024 (23,5 °C).</span></p>
+    <p><span lang="en">Each mark is a day that beat every same date since 1880. The heat came in waves: late June, the turn of July into August, and a late burst in early September.</span><span lang="de">Jede Markierung ist ein Tag, der jedes gleiche Datum seit 1880 übertroffen hat. Die Hitze kam in Wellen: Ende Juni, um den Juli-August-Wechsel und noch einmal Anfang September.</span></p>
+    <div class="chart-card">
+      <div class="legend">
+        <span><i class="dot tmax"></i><span lang="en">Hottest day for its date (22)</span><span lang="de">Heißester Tag seines Datums (22)</span></span>
+        <span><i class="dot tmin"></i><span lang="en">Warmest night for its date (13)</span><span lang="de">Wärmste Nacht ihres Datums (13)</span></span>
+        <span><i class="dot rr"></i><span lang="en">Wettest day for its date (2)</span><span lang="de">Nassester Tag seines Datums (2)</span></span>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <div class="trio">
+      <div>
+        <span class="v">51</span>
+        <h3><span lang="en">Hot days (30 °C+)</span><span lang="de">Hitzetage (ab 30 °C)</span></h3>
+        <p><span lang="en">Record; 45 in 2024. Normal: 21.</span><span lang="de">Rekord; 45 im Jahr 2024. Normal: 21.</span></p>
+      </div>
+      <div>
+        <span class="v">17</span>
+        <h3><span lang="en">Desert days (35 °C+)</span><span lang="de">Wüstentage (ab 35 °C)</span></h3>
+        <p><span lang="en">Equals the record from 2015. Normal: 2.</span><span lang="de">Egalisiert den Rekord von 2015. Normal: 2.</span></p>
+      </div>
+      <div>
+        <span class="v">24</span>
+        <h3><span lang="en">Tropical nights (20 °C+)</span><span lang="de">Tropennächte (ab 20 °C)</span></h3>
+        <p><span lang="en">Second only to 2024's 26. Normal: 6.</span><span lang="de">Nur 2024 hatte mehr (26). Normal: 6.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rain">
+    <h2 id="h-rain"><span lang="en">Two dry years, then a wet December</span><span lang="de">Zwei trockene Jahre, dann ein nasser Dezember</span></h2>
+    <p><span lang="en">The twelve months to 30 November brought 417 mm, the least for any December-to-November year since 1872. The previous low was 435 mm, in 1931/32. Add the year before and the two years come to 922 mm, the driest two-year stretch on record by a clear margin.</span><span lang="de">Die zwölf Monate bis 30. November brachten 417 mm, so wenig wie in keinem Dezember-bis-November-Jahr seit 1872. Der bisherige Tiefstwert waren 435 mm, 1931/32. Mit dem Jahr davor kommen die zwei Jahre auf 922 mm, die trockensten zwei Jahre der Messreihe, mit deutlichem Abstand.</span></p>
+    <div class="chart-card">
+      <h3><span lang="en">The driest two-year stretches (December to November)</span><span lang="de">Die trockensten Zweijahreszeiträume (Dezember bis November)</span></h3>
+      <div id="rain-chart"></div>
+    </div>
+    <div class="callout">
+      <p><span lang="en">Then December turned. 101 mm fell in the 30 days to 17 December, about two and a half times the usual amount. On 14 December 34.2 mm fell, the wettest 14 December on record (the old mark was 16.8 mm, in 1880). Even so, 2026 so far has had 465 mm, 71% of a normal year to date.</span><span lang="de">Dann drehte der Dezember. In den 30 Tagen bis 17. Dezember fielen 101 mm, etwa das Zweieinhalbfache des Üblichen. Am 14. Dezember fielen 34,2 mm, so viel wie an keinem 14. Dezember zuvor (bisher 16,8 mm, 1880). Trotzdem hatte 2026 bisher nur 465 mm, 71 % eines normalen Jahres bis zu diesem Datum.</span></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-at">
+    <h2 id="h-at"><span lang="en">Austria: warmer everywhere</span><span lang="de">Österreich: überall zu warm</span></h2>
+    <p><span lang="en">Every one of 135 weather stations across the country has been warmer than its 1991–2020 average this year, by a median of 1.2 °C. Against the older 1961–1990 average, which 59 long-running stations have, the median is 2.5 °C, and every station is at least 1.7 °C warmer. Vienna sits in the middle of both: +1.3 °C and +2.5 °C.</span><span lang="de">Alle 135 Wetterstationen im ganzen Land waren heuer wärmer als ihr Mittel 1991–2020, im Median um 1,2 °C. Gegenüber dem älteren Mittel 1961–1990, das 59 Stationen mit langer Messreihe haben, beträgt der Median 2,5 °C, und jede Station liegt mindestens 1,7 °C darüber. Wien liegt bei beiden in der Mitte: +1,3 °C und +2,5 °C.</span></p>
+    <div class="chart-card">
+      <h3><span lang="en">Each dot is one station's mean temperature this year, above its average</span><span lang="de">Jeder Punkt ist das Jahresmittel einer Station, über ihrem Durchschnitt</span></h3>
+      <div id="at-chart"></div>
+    </div>
+    <p class="small"><span lang="en">A median of stations, not an official Austria-wide average: the stations are not spread evenly over the country. GeoSphere Austria publishes its own national figure once the year is over.</span><span lang="de">Ein Median über Stationen, kein offizielles Österreich-Mittel: Die Stationen sind nicht gleichmäßig über das Land verteilt. GeoSphere Austria veröffentlicht nach Jahresende einen eigenen österreichweiten Wert.</span></p>
+  </section>
+
+  <footer>
+    <p><span lang="en">Figures run to 18 December 2026 (precipitation to 17 December). Values from December onward are not yet quality-checked by GeoSphere Austria and may still change slightly. Every record and average is compared against quality-checked values only.</span><span lang="de">Die Zahlen reichen bis 18. Dezember 2026 (Niederschlag bis 17. Dezember). Werte ab Dezember sind von GeoSphere Austria noch nicht qualitätsgeprüft und können sich leicht ändern. Rekorde und Mittelwerte beziehen sich nur auf geprüfte Werte.</span></p>
+    <p><span lang="en">Data source: GeoSphere Austria, data.hub.geosphere.at, CC BY 4.0. Processed by atwx.</span><span lang="de">Datenquelle: GeoSphere Austria, data.hub.geosphere.at, CC BY 4.0. Bearbeitet von atwx.</span></p>
+  </footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const RANK = {"tmax":{"top":[[2024,17.9],[2023,17.4],[2019,17.3],[2018,17.2],[2022,17.1],[2015,16.8],[2020,16.6],[2017,16.5],[2000,16.5],[2025,16.5]],"proj":[17.127,17.348,17.577],"rank":[5,3,2]},"tmean":{"top":[[2024,13.6],[2023,13.1],[2018,13.0],[2019,13.0],[2022,12.7],[2015,12.6],[2014,12.5],[2020,12.3],[2000,12.2],[2025,12.2]],"proj":[12.55,12.753,12.949],"rank":[7,5,5]},"tmin":{"top":[[2024,9.3],[2018,8.8],[2023,8.7],[2014,8.6],[2019,8.6],[2015,8.3],[2022,8.3],[2020,8.0],[2000,7.9],[1994,7.9]],"proj":[7.931,8.126,8.296],"rank":[10,8,8]}};
+const RAIN = {"driest":[[2026,922.1],[1933,989.3],[1982,1017.1],[1983,1038.3],[2022,1038.6],[1978,1052.1],[1953,1060.6],[1963,1061.0],[1964,1067.1],[1934,1074.4]],"mean":1349.4};
+const RECORDS = [["02-19","rr"],["03-13","tmax"],["04-05","tmax"],["05-24","tmax"],["05-25","tmin"],["05-26","tmax"],["05-27","tmax"],["06-18","tmin"],["06-19","tmax"],["06-20","tmax"],["06-21","tmax"],["06-22","tmin"],["06-23","tmin"],["06-25","tmax"],["06-26","tmax"],["06-27","tmax"],["06-28","tmax"],["06-29","tmax"],["06-29","tmin"],["06-30","tmax"],["07-30","tmax"],["07-31","tmax"],["07-31","tmin"],["08-01","tmin"],["08-03","tmax"],["08-04","tmax"],["08-05","tmax"],["08-05","tmin"],["08-06","tmin"],["08-07","tmin"],["08-11","tmin"],["08-16","tmax"],["08-28","tmin"],["09-08","tmax"],["09-09","tmax"],["11-20","tmin"],["12-14","rr"]];
+const REC_VALUES = {"02-19rr":"21.2 mm","03-13tmax":"18.7 °C","04-05tmax":"25.8 °C","05-24tmax":"29.9 °C","05-25tmin":"18.2 °C","05-26tmax":"31.0 °C","05-27tmax":"31.7 °C","06-18tmin":"19.9 °C","06-19tmax":"33.7 °C","06-20tmax":"35.2 °C","06-21tmax":"35.5 °C","06-22tmin":"21.6 °C","06-23tmin":"22.6 °C","06-25tmax":"34.3 °C","06-26tmax":"36.6 °C","06-27tmax":"38.3 °C","06-28tmax":"39.7 °C","06-29tmax":"38.9 °C","06-29tmin":"23.4 °C","06-30tmax":"36.2 °C","07-30tmax":"37.1 °C","07-31tmax":"37.9 °C","07-31tmin":"21.8 °C","08-01tmin":"24.0 °C","08-03tmax":"38.7 °C","08-04tmax":"39.8 °C","08-05tmax":"39.7 °C","08-05tmin":"24.0 °C","08-06tmin":"24.2 °C","08-07tmin":"22.4 °C","08-11tmin":"23.2 °C","08-16tmax":"36.4 °C","08-28tmin":"19.8 °C","09-08tmax":"33.5 °C","09-09tmax":"31.6 °C","11-20tmin":"9.2 °C","12-14rr":"34.2 mm"};
+const STATIONS = {"1991-2020":[["Zell am See",0.2],["Graz Thalerhof Flughafen",0.4],["Stift Zwettl",0.5],["Neusiedl am See",0.7],["Aspang",0.7],["Radstadt-Tandalier",0.7],["Kleinzicken",0.8],["Kötschach-Mauthen",0.8],["Linz Hörsching Flughafen",0.8],["Zeltweg",0.8],["Friesach",0.9],["Weitensfeld",0.9],["Seibersdorf",0.9],["Freistadt",0.9],["Kollerschlag",0.9],["Salzburg Freisaal",0.9],["Bad Aussee",0.9],["Bad Gleichenberg",0.9],["Deutschlandsberg",0.9],["Gleisdorf",0.9],["Graz Universität/Heinrichstraße",0.9],["Bruckneudorf",1.0],["Spittal an der Drau",1.0],["Gumpoldskirchen",1.0],["Hohenau",1.0],["Krems",1.0],["Laa an der Thaya Kläranlage",1.0],["Litschau",1.0],["Mondsee",1.0],["Salzburg Flughafen",1.0],["Saalbach",1.0],["Bad Radkersburg",1.0],["Irdning-Gumpenstein",1.0],["Bad Eisenkappel",1.1],["Obervellach",1.1],["Allentsteig",1.1],["Groß-Enzersdorf",1.1],["Langenlois",1.1],["Poysdorf-Ost",1.1],["Reichenau an der Rax",1.1],["Schwechat Flughafen",1.1],["Wiener Neustadt Flugplatz",1.1],["Bad Ischl",1.1],["Linz Stadt",1.1],["Reichenau am Mühlkreis",1.1],["Weyer",1.1],["Kalwang",1.1],["St.Leonhard im Pitztal",1.1],["Bernstein",1.2],["Bad Bleiberg",1.2],["Dellach",1.2],["Flattnitz",1.2],["St.Veit an der Glan",1.2],["Amstetten",1.2],["Puchberg am Schneeberg",1.2],["Semmering",1.2],["Weitra",1.2],["Gallspach",1.2],["Kremsmünster",1.2],["Reichersberg",1.2],["Ried im Innkreis",1.2],["Wels-Schleißheim",1.2],["St.Johann im Pongau",1.2],["Tamsweg",1.2],["Aigen im Ennstal",1.2],["Mariazell/St.Sebastian Flugfeld",1.2],["Murau",1.2],["Wien Innere Stadt",1.2],["Arriach",1.3],["Fresach",1.3],["Kanzelhöhe",1.3],["Klagenfurt Flughafen",1.3],["Jauerling",1.3],["Langenlebarn",1.3],["Retz Windmühle",1.3],["St.Pölten Landhaus",1.3],["Waidhofen an der Ybbs",1.3],["Bad Goisern",1.3],["Ranshofen Braunau",1.3],["Lofer Ort",1.3],["Mariapfarr",1.3],["Rauris",1.3],["Bad Mitterndorf",1.3],["Hall bei Admont",1.3],["Stolzalpe",1.3],["Jenbach",1.3],["Nauders",1.3],["Wien Hohe Warte",1.3],["Eisenstadt Nordost",1.4],["Wörterberg",1.4],["Ferlach",1.4],["Mallnitz",1.4],["Millstatt",1.4],["Pörtschach",1.4],["Villach Stadt",1.4],["Oberndorf an der Melk",1.4],["St.Wolfgang",1.4],["Wolfsegg",1.4],["Bad Gastein",1.4],["Bischofshofen",1.4],["Mürzzuschlag",1.4],["Holzgau",1.4],["Innsbruck Flughafen",1.4],["Kals",1.4],["Kitzbühel",1.4],["Prutz",1.4],["Seefeld",1.4],["Wien Unterlaa",1.4],["Preitenegg",1.5],["Weißensee-Gatschach",1.5],["Hohe Wand/Hochkogelhaus",1.5],["Sonnblick",1.5],["Haiming",1.5],["Lienz",1.5],["Mönichkirchen",1.6],["St. Veit im Pongau",1.6],["Ramsau am Dachstein",1.6],["Innsbruck Universität",1.6],["Obergurgl",1.6],["Sillian",1.6],["Obertauern",1.7],["Rudolfshütte",1.7],["Schmittenhöhe",1.7],["Achenkirch",1.7],["Galtür",1.7],["Hahnenkamm-Ehrenbachhöhe",1.7],["Rinn",1.7],["Landeck",1.8],["Mayrhofen",1.8],["St.Anton am Arlberg",1.8],["Umhausen",1.8],["Bregenz",1.8],["Feldkirch",1.8],["Brenner",1.9],["Schröcken",1.9]],"1961-1990":[["Seefeld",1.7],["Mondsee",2.0],["Aspang",2.1],["Krems",2.1],["Bad Ischl",2.1],["Freistadt",2.1],["Kollerschlag",2.1],["Stolzalpe",2.1],["Friesach",2.2],["Laa an der Thaya Kläranlage",2.2],["Schwechat Flughafen",2.2],["Wiener Neustadt Flugplatz",2.2],["Linz Hörsching Flughafen",2.2],["Oberwölz",2.2],["Nauders",2.2],["Bad Gastein",2.3],["Graz Thalerhof Flughafen",2.3],["Holzgau",2.3],["Eisenstadt Nordost",2.4],["Kanzelhöhe",2.4],["Weitensfeld",2.4],["Groß-Enzersdorf",2.4],["Gumpoldskirchen",2.4],["St.Pölten Landhaus",2.4],["Rauris",2.4],["Umhausen",2.4],["Puchberg am Schneeberg",2.5],["Ried im Innkreis",2.5],["Graz Universität/Heinrichstraße",2.5],["Innsbruck Flughafen",2.5],["Mayrhofen",2.5],["Wien Hohe Warte",2.5],["Bad Bleiberg",2.6],["Linz Stadt",2.6],["Ferlach",2.7],["Preitenegg",2.7],["Amstetten",2.7],["Jenbach",2.7],["Kals",2.7],["Landeck",2.7],["Weitra",2.8],["Kremsmünster",2.8],["Reichersberg",2.8],["Tamsweg",2.8],["Lienz",2.8],["Brenner",2.9],["Galtür",2.9],["Haiming",2.9],["Bregenz",2.9],["Klagenfurt Flughafen",3.0],["Innsbruck Universität",3.0],["Kitzbühel",3.0],["Ranshofen Braunau",3.1],["Schmittenhöhe",3.1],["St.Anton am Arlberg",3.1],["Rinn",3.3],["Villach Stadt",3.4],["Feldkirch",3.4],["Schröcken",3.4]]};
+
+let lang = "en", param = "tmax";
+const NS = "http://www.w3.org/2000/svg";
+const T = {
+  en: { months: ["J","F","M","A","M","J","J","A","S","O","N","D"], monthsLong: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+        likely: "2026, likely", range: "range", avg: "1991–2020 average", base91: "vs 1991–2020", base61: "vs 1961–1990",
+        stations: "stations", hottest: "hottest day for its date", warmest: "warmest night for its date", wettest: "wettest day for its date",
+        cold: "very cold end", normal: "normal end", mild: "very mild end", rank: "rank", period: (y) => `Dec ${y-2}–Nov ${y}` },
+  de: { months: ["J","F","M","A","M","J","J","A","S","O","N","D"], monthsLong: ["Jän","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],
+        likely: "2026, voraussichtlich", range: "Spanne", avg: "Mittel 1991–2020", base91: "ggü. 1991–2020", base61: "ggü. 1961–1990",
+        stations: "Stationen", hottest: "heißester Tag seines Datums", warmest: "wärmste Nacht ihres Datums", wettest: "nassester Tag seines Datums",
+        cold: "sehr kaltes Ende", normal: "normales Ende", mild: "sehr mildes Ende", rank: "Platz", period: (y) => `Dez. ${y-2} – Nov. ${y}` },
+};
+const fmt = (v, d = 1) => {
+  const s = Math.abs(v).toFixed(d);
+  const out = (v < 0 && Number(s) !== 0 ? "−" : "") + s;
+  return lang === "de" ? out.replace(".", ",") : out;
+};
+const fmtInt = (v) => Math.round(v).toLocaleString(lang === "de" ? "de-AT" : "en-GB");
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const tip = document.getElementById("tip");
+function hover(node, text) {
+  node.addEventListener("pointerenter", () => { tip.textContent = typeof text === "function" ? text() : text; tip.hidden = false; });
+  node.addEventListener("pointermove", (ev) => {
+    const w = tip.offsetWidth; let x = ev.clientX + 12; if (x + w > window.innerWidth - 8) x = ev.clientX - w - 12;
+    tip.style.left = x + "px"; tip.style.top = (ev.clientY - 34) + "px";
+  });
+  node.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
+
+function drawRank() {
+  const box = document.getElementById("rank-chart"); box.innerHTML = "";
+  const d = RANK[param], t = T[lang];
+  const rows = d.top.map(([y, v]) => ({ y, v }));
+  const likelyRank = d.rank[1];
+  rows.splice(likelyRank - 1, 0, { y: 2026, v: d.proj[1], proj: d.proj });
+  const W = 640, rowH = 26, top = 8, left = 132, right = 70, H = top + rows.length * rowH + 28;
+  const vals = rows.flatMap(r => r.proj ? r.proj : [r.v]);
+  const lo = Math.floor((Math.min(...vals) - 0.15) * 5) / 5, hi = Math.ceil((Math.max(...vals) + 0.1) * 5) / 5;
+  const x = (v) => left + (v - lo) / (hi - lo) * (W - left - right);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Ten warmest years and 2026" }, box);
+  const step = (hi - lo) > 1.6 ? 0.5 : 0.2;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
+    el("line", { x1: x(v), x2: x(v), y1: top, y2: H - 22, stroke: "var(--line)", "stroke-width": 1 }, svg);
+    el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, svg).textContent = fmt(v) + " °C";
+  }
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    const rank = i + 1;
+    const lab = el("text", { x: 0, y: cy + 4, class: r.proj ? "lbl-strong" : "" }, svg);
+    lab.textContent = r.proj ? `${rank}. ${t.likely}` : `${rank}. ${r.y}`;
+    if (r.proj) {
+      el("line", { x1: x(r.proj[0]), x2: x(r.proj[2]), y1: cy, y2: cy, stroke: "var(--heat)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+      [0, 2].forEach(k => el("line", { x1: x(r.proj[k]), x2: x(r.proj[k]), y1: cy - 5, y2: cy + 5, stroke: "var(--heat)", "stroke-width": 2 }, svg));
+      el("circle", { cx: x(r.v), cy, r: 6, fill: "var(--heat)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      el("text", { x: x(r.proj[2]) + 10, y: cy + 4, class: "lbl-strong" }, svg).textContent = fmt(r.v) + " °C";
+      const hit = el("rect", { x: x(r.proj[0]) - 8, y: cy - rowH / 2, width: x(r.proj[2]) - x(r.proj[0]) + 16, height: rowH, fill: "transparent" }, svg);
+      hover(hit, () => `2026: ${t.cold} ${fmt(r.proj[0])} °C (${t.rank} ${d.rank[0]}), ${t.normal} ${fmt(r.proj[1])} °C (${t.rank} ${d.rank[1]}), ${t.mild} ${fmt(r.proj[2])} °C (${t.rank} ${d.rank[2]})`);
+    } else {
+      el("circle", { cx: x(r.v), cy, r: 5, fill: "var(--neutral-mark)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      if (i === 0) el("text", { x: x(r.v) + 10, y: cy + 4 }, svg).textContent = fmt(r.v) + " °C";
+      const hit = el("rect", { x: left, y: cy - rowH / 2, width: W - left - right, height: rowH, fill: "transparent" }, svg);
+      hover(hit, `${r.y}: ${fmt(r.v)} °C`);
+    }
+  });
+}
+
+function drawRain() {
+  const box = document.getElementById("rain-chart"); box.innerHTML = "";
+  const t = T[lang];
+  const rows = RAIN.driest.map(([y, v]) => ({ y, v })).concat([{ y: null, v: RAIN.mean }]);
+  const W = 640, rowH = 24, top = 4, left = 150, right = 64, H = top + rows.length * rowH + 26;
+  const max = 1400, x = (v) => left + v / max * (W - left - right);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Driest two-year periods" }, box);
+  for (let v = 0; v <= max; v += 200) {
+    el("line", { x1: x(v), x2: x(v), y1: top, y2: H - 22, stroke: "var(--line)", "stroke-width": 1 }, svg);
+    el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, svg).textContent = fmtInt(v);
+  }
+  el("text", { x: W - right + 6, y: H - 6 }, svg).textContent = "mm";
+  rows.forEach((r, i) => {
+    const y0 = top + i * rowH, bh = rowH - 8, cy = y0 + rowH / 2;
+    const isNow = r.y === 2026, isAvg = r.y === null;
+    el("text", { x: 0, y: cy + 4, class: isNow || isAvg ? "lbl-strong" : "" }, svg).textContent = isAvg ? t.avg : t.period(r.y);
+    const fill = isNow ? "var(--dry)" : isAvg ? "transparent" : "var(--neutral-mark)";
+    const bar = el("rect", { x: x(0), y: y0 + 4, width: x(r.v) - x(0), height: bh, rx: 3, fill }, svg);
+    if (isAvg) { bar.setAttribute("stroke", "var(--muted)"); bar.setAttribute("stroke-dasharray", "4 3"); bar.setAttribute("stroke-width", "1.5"); }
+    if (isNow || isAvg || i === 1) el("text", { x: x(r.v) + 6, y: cy + 4, class: isNow ? "lbl-strong" : "" }, svg).textContent = fmtInt(r.v);
+    const hit = el("rect", { x: 0, y: y0, width: W, height: rowH, fill: "transparent" }, svg);
+    hover(hit, `${isAvg ? t.avg : t.period(r.y)}: ${fmt(r.v)} mm`);
+  });
+}
+
+function drawStrip() {
+  const box = document.getElementById("strip"); box.innerHTML = "";
+  const t = T[lang];
+  for (let m = 1; m <= 12; m++) {
+    const col = document.createElement("div"); col.className = "month";
+    const dots = document.createElement("div"); dots.className = "dots";
+    RECORDS.filter(([d]) => Number(d.slice(0, 2)) === m).forEach(([d, p]) => {
+      const dot = document.createElement("span"); dot.className = "dot " + p; dot.tabIndex = 0;
+      const label = () => {
+        const day = Number(d.slice(3));
+        const date = lang === "de" ? `${day}. ${t.monthsLong[m - 1]}` : `${day} ${t.monthsLong[m - 1]}`;
+        const what = p === "tmax" ? t.hottest : p === "tmin" ? t.warmest : t.wettest;
+        const v = REC_VALUES[d + p]; return `${date}: ${lang === "de" ? v.replace(".", ",") : v}, ${what}`;
+      };
+      dot.setAttribute("aria-label", label());
+      hover(dot, label);
+      dots.appendChild(dot);
+    });
+    const lab = document.createElement("span"); lab.className = "m"; lab.textContent = t.monthsLong[m - 1];
+    col.append(dots, lab); box.appendChild(col);
+  }
+}
+
+function drawAustria() {
+  const box = document.getElementById("at-chart"); box.innerHTML = "";
+  const t = T[lang];
+  const W = 640, left = 112, right = 20, laneH = 70, top = 6, H = top + laneH * 2 + 30;
+  const lo = 0, hi = 3.6, x = (v) => left + (v - lo) / (hi - lo) * (W - left - right);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Station anomalies" }, box);
+  for (let v = 0; v <= hi + 1e-9; v += 0.5) {
+    el("line", { x1: x(v), x2: x(v), y1: top, y2: H - 22, stroke: "var(--line)", "stroke-width": 1 }, svg);
+    el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, svg).textContent = (v > 0 ? "+" : "") + fmt(v) + " °C";
+  }
+  [["1991-2020", t.base91], ["1961-1990", t.base61]].forEach(([key, name], lane) => {
+    const list = STATIONS[key], cy0 = top + lane * laneH + laneH / 2;
+    el("text", { x: 0, y: cy0 - 4, class: "lbl-strong" }, svg).textContent = name;
+    el("text", { x: 0, y: cy0 + 12 }, svg).textContent = `${list.length} ${t.stations}`;
+    const seen = {};
+    list.forEach(([n, a]) => {
+      const k = a.toFixed(1); const j = seen[k] = (seen[k] || 0) + 1;
+      const off = (j % 2 ? 1 : -1) * Math.floor(j / 2) * 5.5;
+      const isVie = n === "Wien Hohe Warte";
+      const c = el("circle", { cx: x(a), cy: cy0 + Math.max(-30, Math.min(30, off)), r: isVie ? 5.5 : 3.2,
+        fill: isVie ? "var(--heat)" : "var(--neutral-mark)", stroke: isVie ? "var(--surface)" : "none", "stroke-width": 1.5 }, svg);
+      hover(c, () => `${n}: +${fmt(a)} °C`);
+    });
+    const vie = list.find(([n]) => n === "Wien Hohe Warte");
+    if (vie) el("text", { x: x(vie[1]), y: cy0 - 26, "text-anchor": "middle", class: "lbl-strong" }, svg).textContent = "Wien";
+  });
+}
+
+function renderNums() {
+  document.querySelectorAll("dd[data-n]").forEach(dd => { dd.textContent = fmt(Number(dd.dataset.n)) + " °C"; });
+  document.querySelectorAll(".num-d").forEach(s => { s.textContent = fmt(39.8) + " °C"; });
+}
+function renderAll() { renderNums(); drawRank(); drawRain(); drawStrip(); drawAustria(); }
+
+function setLang(l) {
+  lang = l; document.documentElement.setAttribute("data-lang", l); document.documentElement.lang = l;
+  document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  try { localStorage.setItem("card-lang", l); } catch (e) {}
+  renderAll();
+}
+document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  param = b.dataset.p;
+  document.querySelectorAll(".tabs button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  drawRank();
+}));
+let saved = null;
+try { saved = localStorage.getItem("card-lang"); } catch (e) {}
+setLang(saved === "de" ? "de" : "en");
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Austria Weather Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#f2f4f6;--surface:#fff;--ink:#18212b;--muted:#5a6572;--line:#d8dee5;--heat:#b2381f;
+  --display:"Young Serif",Georgia,serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--data:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#10151b;--surface:#18202a;--ink:#e7ebf0;--muted:#9ba6b2;--line:#2a3541;--heat:#f0805f;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.55 var(--body);padding:40px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:720px;margin:0 auto;display:grid;gap:32px}
+h1{font:400 clamp(2rem,6vw,3rem)/1.1 var(--display);margin:0}
+p{margin:0;max-width:62ch;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+a.story{display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;text-decoration:none}
+a.story:hover,a.story:focus-visible{border-color:var(--heat);outline:none}
+.date{font:500 .78rem var(--data);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.t{font:400 1.35rem/1.2 var(--display)}
+footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <header style="display:grid;gap:10px">
+    <h1>Austria Weather Stories</h1>
+    <p>Short pages about Austrian weather and climate, in English and German, from GeoSphere Austria's station records.</p>
+  </header>
+  <ul>
+    <li><a class="story" href="vienna-2026/">
+      <span class="date">December 2026 · Wien Hohe Warte</span>
+      <span class="t">Vienna's 2026: the hottest summer on record and the driest two years</span>
+      <span>Heat records, where the year will rank, and how all of Austria compares with 1991–2020 and 1961–1990.</span>
+    </a></li>
+  </ul>
+  <footer>Data source: GeoSphere Austria, data.hub.geosphere.at, CC BY 4.0. Processed by atwx.</footer>
+</main>
+</body>
+</html>
