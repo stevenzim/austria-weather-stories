@@ -1,0 +1,89 @@
+/* ============================================================
+   THE ONE PLACE FOR COLOURS AND FONTS
+   Change a value here and every page and every chart follows.
+   Each colour is set twice: once for light mode, once for dark.
+   ============================================================ */
+:root {
+  --bg: #f2f4f6;            /* page */
+  --surface: #ffffff;       /* cards */
+  --ink: #18212b;           /* text */
+  --muted: #5a6572;         /* quieter text */
+  --line: #d8dee5;          /* borders */
+  --heat: #b2381f;          /* warm, and the accent */
+  --heat-soft: #f3d9d1;
+  --cold: #2c6290;
+  --rain: #2c6290;
+  --dry: #8f6410;
+  --neutral-mark: #9aa6b3;  /* chart marks that are not the story */
+
+  --display: "Young Serif", Georgia, "Times New Roman", serif;                  /* headings */
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;                   /* text */
+  --data: "IBM Plex Mono", ui-monospace, Menlo, monospace;                      /* numbers and labels */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #10151b;
+    --surface: #18202a;
+    --ink: #e7ebf0;
+    --muted: #9ba6b2;
+    --line: #2a3541;
+    --heat: #f0805f;
+    --heat-soft: #3a2420;
+    --cold: #72a9d8;
+    --rain: #72a9d8;
+    --dry: #d9a744;
+    --neutral-mark: #5f6d7b;
+  }
+}
+
+/* ---------- the page ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 1.05rem/1.55 var(--body);
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 40px; }
+.wrap > * { min-width: 0; }
+a { color: inherit; text-decoration-color: var(--heat); text-underline-offset: .18em; }
+a:hover { color: var(--heat); }
+:focus-visible { outline: 2px solid var(--heat); outline-offset: 3px; border-radius: 3px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 8px; background: var(--surface); padding: 6px 12px; z-index: 2; }
+
+/* ---------- top line ---------- */
+.site { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.site .name { font: 400 1.1rem/1.2 var(--display); text-decoration: none; padding: 5px 0; }
+.langs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.langs > * { font-weight: 600; font-size: .85rem; padding: 6px 14px; color: var(--muted); text-decoration: none; }
+.langs [aria-current] { background: var(--ink); color: var(--bg); }
+
+/* ---------- text ---------- */
+main { display: grid; gap: 32px; }
+main > * { min-width: 0; }
+.intro { display: grid; gap: 12px; }
+h1 { font: 400 clamp(2rem, 6vw, 3.1rem)/1.1 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 400 1.5rem/1.2 var(--display); margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; overflow-wrap: break-word; }
+.lede { color: var(--muted); font-size: 1.1rem; }
+.small { font-size: .9rem; color: var(--muted); }
+.eyebrow { font: 500 .78rem/1.4 var(--data); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.prose { display: grid; gap: 14px; }
+.prose h2 { margin-top: 14px; }
+.prose ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 65ch; }
+.prose dl { margin: 0; display: grid; gap: 2px; }
+.prose dt { font: 500 .78rem/1.4 var(--data); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.prose dd { margin: 0 0 10px; }
+
+/* ---------- list of posts ---------- */
+.posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.post { display: grid; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-decoration: none; }
+.post:hover, .post:focus-visible { border-color: var(--heat); color: inherit; }
+.post .title { font: 400 1.35rem/1.25 var(--display); }
+.post:hover .title { color: var(--heat); }
+
+/* ---------- bottom ---------- */
+.foot { display: grid; gap: 8px; font-size: .88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+.foot nav { display: flex; gap: 2px 18px; flex-wrap: wrap; }
+.foot nav a { padding: 5px 0; }

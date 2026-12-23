@@ -1,11 +1,22 @@
 # Austria Weather Stories
 
-Short, shareable pages about Austrian weather and climate, published with GitHub Pages.
-Each story is a self-contained `index.html` in its own folder; the root `index.html` lists them.
+Short, shareable weather reports for Austria, in English and German:
+https://stevenzim.github.io/austria-weather-stories/
 
-| Story | Folder |
+Every page is a plain, finished page. All figures are calculated beforehand and saved here, so building the site
+fetches nothing.
+
+| Folder | What it holds |
 |---|---|
-| Vienna's 2026 (Christmas 2026) | `vienna-2026/` |
+| `src/` | the pages; `src/assets/style.css` has every colour and font in one block at the top |
+| `vienna-2026/` | the Christmas card of 2026, as written; `scripts/lib/card.mjs` says what the build changes |
+| `scripts/`, `test/`, `.githooks/` | the checks before a push and before publishing, and their tests |
 
-Data source: GeoSphere Austria, https://data.hub.geosphere.at, CC BY 4.0. Figures are computed
-from GeoSphere's station records; each page states the date its data runs to.
+```
+pnpm install
+pnpm start      # preview at http://localhost:8080/austria-weather-stories/
+pnpm test && pnpm build && pnpm check
+```
+
+Data source: GeoSphere Austria, https://data.hub.geosphere.at, CC BY 4.0. Values are processed; each page states the
+date its data runs to.
