@@ -1,0 +1,20 @@
+{
+  "name": "austria-weather-stories",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "start": "eleventy --serve --port=8080",
+    "build": "rm -rf _site && eleventy --quiet",
+    "test": "node --test",
+    "check": "node scripts/check-site.mjs"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/source-sans-3": "5.3.2",
+    "@fontsource/young-serif": "5.3.1"
+  }
+}

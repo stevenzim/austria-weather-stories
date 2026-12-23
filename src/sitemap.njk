@@ -1,0 +1,12 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{% for p in collections.all %}{% if p.data.key %}  <url>
+    <loc>{{ site.origin }}{{ p.url | htmlBaseUrl }}</loc>
+{% for l in ["en", "de"] %}    <xhtml:link rel="alternate" hreflang="{{ l }}" href="{{ site.origin }}{{ collections.all | inLang(p.data.key, l) | htmlBaseUrl }}"/>
+{% endfor %}  </url>
+{% endif %}{% endfor %}  <url><loc>{{ site.origin }}{{ "/vienna-2026/" | htmlBaseUrl }}</loc></url>
+</urlset>

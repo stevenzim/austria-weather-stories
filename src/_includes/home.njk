@@ -1,0 +1,14 @@
+---
+layout: base.njk
+---
+<div class="intro">
+  <h1>{{ heading }}</h1>
+  {{ content | safe }}
+</div>
+<ul class="posts">
+{% for p in posts %}  <li><a class="post" href="{{ p.path }}">
+    <span class="eyebrow">{{ p[lang].label }}</span>
+    <span class="title">{{ p[lang].title }}</span>
+    <span>{{ p[lang].text }}</span>
+  </a></li>
+{% endfor %}</ul>
