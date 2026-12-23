@@ -7,5 +7,5 @@ Each story is a self-contained `index.html` in its own folder; the root `index.h
 |---|---|
 | Vienna's 2026 (Christmas 2026) | `vienna-2026/` |
 
-Data source: GeoSphere Austria, https://data.hub.geosphere.at, CC BY 4.0. Figures are computed from
-the atwx app's API (https://api.atwx.app), which mirrors GeoSphere's station data.
+Data source: GeoSphere Austria, https://data.hub.geosphere.at, CC BY 4.0. Figures are computed
+from GeoSphere's station records; each page states the date its data runs to.
