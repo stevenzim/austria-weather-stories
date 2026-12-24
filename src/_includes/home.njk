@@ -6,7 +6,7 @@ layout: base.njk
   {{ content | safe }}
 </div>
 <ul class="posts">
-{% for p in posts %}  <li><a class="post" href="{{ p.path }}">
+{% for p in posts | newestFirst %}  <li><a class="post" href="{{ p[lang].path or p.path }}">
     <span class="eyebrow">{{ p[lang].label }}</span>
     <span class="title">{{ p[lang].title }}</span>
     <span>{{ p[lang].text }}</span>
