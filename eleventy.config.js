@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { EleventyHtmlBasePlugin } from "@11ty/eleventy";
 import { publishCard } from "./scripts/lib/card.mjs";
+import { newestFirst } from "./scripts/lib/posts.mjs";
 
 const FONTS = "node_modules/@fontsource";
 
@@ -42,6 +43,8 @@ export default function (config) {
     if (hit.length !== 1) throw new Error(`"${key}" has ${hit.length} pages in "${lang}", expected 1`);
     return hit[0].url;
   });
+
+  config.addFilter("newestFirst", newestFirst);
 
   return {
     pathPrefix: "/austria-weather-stories/",

@@ -1,5 +1,6 @@
 [
   {
+    "ends": "2026-12-23",
     "path": "/vienna-2026/",
     "en": {
       "label": "December 2026 · Wien Hohe Warte",
@@ -10,6 +11,51 @@
       "label": "Dezember 2026 · Wien Hohe Warte",
       "title": "Wiens 2026: der heißeste Sommer der Messgeschichte und die trockensten zwei Jahre",
       "text": "Hitzerekorde, der voraussichtliche Platz des Jahres und ganz Österreich im Vergleich mit 1991–2020 und 1961–1990. Die Seite öffnet auf Englisch, oben rechts lässt sich auf Deutsch umschalten."
+    }
+  },
+  {
+    "ends": "2026-08-31",
+    "en": {
+      "path": "/seasonal/summer-2026/",
+      "label": "Summer 2026 · Wien Hohe Warte",
+      "title": "Vienna's summer 2026: the hottest it has measured",
+      "text": "The hottest day ever measured here, a record number of hot days, and how the rest of Austria compared."
+    },
+    "de": {
+      "path": "/de/jahreszeit/sommer-2026/",
+      "label": "Sommer 2026 · Wien Hohe Warte",
+      "title": "Wiens Sommer 2026: der heißeste der Messgeschichte",
+      "text": "Der heißeste je hier gemessene Tag, so viele Hitzetage wie nie, und wie es im übrigen Österreich war."
+    }
+  },
+  {
+    "ends": "2025-12-31",
+    "en": {
+      "path": "/yearly/2025/",
+      "label": "The year 2025 · Wien Hohe Warte",
+      "title": "Vienna's 2025: a warm year, and a very dry one",
+      "text": "A heat record in early March, a cool May, a year short of rain, and how the rest of Austria compared."
+    },
+    "de": {
+      "path": "/de/jahr/2025/",
+      "label": "Das Jahr 2025 · Wien Hohe Warte",
+      "title": "Wiens 2025: ein warmes Jahr und ein sehr trockenes",
+      "text": "Ein Wärmerekord Anfang März, ein kühler Mai, ein Jahr mit wenig Regen, und wie es im übrigen Österreich war."
+    }
+  },
+  {
+    "ends": "2024-12-31",
+    "en": {
+      "path": "/yearly/2024/",
+      "label": "The year 2024 · Wien Hohe Warte",
+      "title": "Vienna's 2024: the warmest year it has measured, and the wettest September",
+      "text": "A February warmer than an average March, five days of rain in September, and how the rest of Austria compared."
+    },
+    "de": {
+      "path": "/de/jahr/2024/",
+      "label": "Das Jahr 2024 · Wien Hohe Warte",
+      "title": "Wiens 2024: das wärmste Jahr der Messgeschichte und der nasseste September",
+      "text": "Ein Februar, wärmer als ein durchschnittlicher März, fünf Tage Regen im September, und wie es im übrigen Österreich war."
     }
   }
 ]

@@ -9,6 +9,8 @@ fetches nothing.
 | Folder | What it holds |
 |---|---|
 | `src/` | the pages; `src/assets/style.css` has every colour and font in one block at the top |
+| `src/stories/` | the reports, one file a language, written out by a script with every figure already in them |
+| `src/_data/posts.json` | the list on the front page; `ends` is the last day a report is about, and the newest stands first |
 | `vienna-2026/` | the Christmas card of 2026, as written; `scripts/lib/card.mjs` says what the build changes |
 | `scripts/`, `test/`, `.githooks/` | the checks before a push and before publishing, and their tests |
 

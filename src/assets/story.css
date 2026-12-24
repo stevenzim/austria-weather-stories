@@ -1,0 +1,69 @@
+/* What a report needs beyond style.css, which holds every colour and font. */
+.story { display: grid; gap: 48px; min-width: 0; }
+.story > *, .story section > * { min-width: 0; }
+.head { display: grid; gap: 10px; }
+.head h1 em { font-style: normal; color: var(--heat); }
+.head h1 .dryem { color: var(--dry); }
+.story section { display: grid; gap: 18px; }
+.story h2 { font-size: 1.6rem; }
+.story h3 { font: 700 1rem/1.3 var(--body); margin: 0; }
+.num { font-family: var(--data); font-variant-numeric: tabular-nums; }
+
+/* ---------- headline figures ---------- */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.tile .big { font: 400 clamp(1.9rem, 5.5vw, 2.6rem)/1 var(--display); }
+.tile.heat .big { color: var(--heat); }
+.tile.dry .big { color: var(--dry); }
+.tile.rain .big { color: var(--rain); }
+.tile .what { font-weight: 700; }
+.tile p { font-size: .95rem; color: var(--muted); }
+
+/* ---------- the three measures ---------- */
+.measures { display: grid; gap: 12px; }
+.measure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4px 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+.measure:last-child { border-bottom: 1px solid var(--line); }
+.measure .rank { font: 400 1.5rem/1.15 var(--display); }
+.measure .rank small { display: block; font: 400 .9rem var(--body); color: var(--muted); margin-top: 4px; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; font-size: .95rem; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: right; }
+.facts dd.need { color: var(--heat); font-weight: 600; }
+
+/* ---------- charts ---------- */
+.chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.chart-card > * { min-width: 0; }
+.story svg { display: block; width: 100%; height: auto; overflow: visible; }
+.story svg text { font-family: var(--data); font-size: 11px; fill: var(--muted); }
+.story svg .lbl-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: .88rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tick { display: inline-block; width: 14px; height: 3px; background: var(--ink); }
+.strip { display: grid; gap: 3px; }
+.month { display: grid; gap: 4px; justify-items: center; align-content: end; }
+.month .dots { display: flex; flex-direction: column-reverse; gap: 3px; align-items: center; min-height: 60px; justify-content: flex-start; }
+.month .m { font: 500 .72rem var(--data); color: var(--muted); }
+.dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.dot.tmax { background: var(--heat); }
+.dot.tmin { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--heat); }
+.dot.cold { background: var(--cold); }
+.dot.coldn { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--cold); }
+.dot.rr { background: var(--rain); border-radius: 2px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.trio > div { display: grid; gap: 2px; align-content: start; padding-top: 10px; border-top: 2px solid var(--heat); min-width: 0; }
+.trio .v { font: 400 1.7rem/1.1 var(--display); }
+.trio p { font-size: .9rem; color: var(--muted); }
+
+/* ---------- table and notes ---------- */
+.scroll { overflow-x: auto; }
+.story table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.story th, .story td { text-align: left; vertical-align: top; padding: 10px 10px 10px 0; border-top: 1px solid var(--line); }
+.story thead th { border-top: 0; color: var(--muted); font-weight: 600; }
+.notes { display: grid; gap: 8px; font-size: .88rem; color: var(--muted); }
+.notes p { max-width: 75ch; }
+
+@media (max-width: 560px) {
+  .measure, .trio { grid-template-columns: minmax(0, 1fr); }
+  .dot { width: 9px; height: 9px; }
+  .story svg text { font-size: 18px; }
+}
