@@ -46,6 +46,10 @@ export async function fetchPeriod(p, source, say = console.log) {
   const gaps = mean.stations.filter((s) => (s.value ?? null) !== null && (s.n < s.n_expected || aside.includes(s.series_id))).map((s) => s.series_id);
   await source.all(gaps.map((id) => q.days(p, "tmean", id)));
   for (const m of ["rr", "fx"]) await source.all(ids.filter((id) => q.hasNormal(about.get(id), m)).map((id) => q.years(p, m, id)));
+  if (p.kind === "year") {
+    await source.all(q.monthMaps(p));
+    await source.all(ids.map((id) => q.longRecord(p, id, about.get(id))).filter(Boolean));
+  }
   say(`Done: ${source.asked} requests.`);
 }
 

@@ -14,7 +14,7 @@ const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 
 /** The report's entry on the front page. */
 export function entry(figures, text) {
-  const one = (lang) => ({ path: address(figures.period, lang), label: text.label[lang], title: plain(text.title, figures, lang), text: plain(text.description, figures, lang) });
+  const one = (lang) => ({ path: address(figures.period, lang, text.slug), label: text.label[lang], title: plain(text.title, figures, lang), text: plain(text.description, figures, lang) });
   return { ends: figures.to, en: one("en"), de: one("de") };
 }
 

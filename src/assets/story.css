@@ -58,6 +58,9 @@
 .trio p { font-size: .9rem; color: var(--muted); }
 
 /* ---------- the reports built from saved figures ---------- */
+.trio.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.moments { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.moments li::marker { color: var(--heat); font-weight: 700; }
 .draft { background: var(--heat); color: var(--bg); font-weight: 700; padding: 8px 14px; border-radius: 6px; max-width: none; }
 .notice { border-left: 3px solid var(--dry); padding-left: 12px; font-size: .95rem; color: var(--muted); }
 .story .extremes { table-layout: fixed; }
@@ -80,7 +83,7 @@
 .notes p { max-width: 75ch; }
 
 @media (max-width: 560px) {
-  .measure, .trio, .states { grid-template-columns: minmax(0, 1fr); }
+  .measure, .trio, .trio.two, .states { grid-template-columns: minmax(0, 1fr); }
   .extremes thead td { display: none; }
   .extremes tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
   .extremes thead tr { border-top: 0; }

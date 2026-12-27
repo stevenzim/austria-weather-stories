@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { period } from "../report/lib/period.mjs";
-import { middleStation, movedDifference, onSide, rank, rankDriest, rankMeans, rankWettest } from "../report/lib/rankings.mjs";
-import { daily, extreme, gustDifference, meanOf, rainShare, rainTotal } from "../report/lib/stations.mjs";
+import { longRecords, middleStation, movedDifference, onSide, rank, rankDriest, rankMeans, rankWettest } from "../report/lib/rankings.mjs";
+import { daily, daysFrom, extreme, gustDifference, meanOf, rainShare, rainTotal } from "../report/lib/stations.mjs";
 
 const cases = JSON.parse(readFileSync("test/data/cases.json", "utf8"));
 const answer = (values, p, tier = "checked") => ({ points: values.map((value, i) => ({ date: p.days[i], value, tier })) });
@@ -23,10 +23,13 @@ test("the test failed: Saalbach is not the coldest of March 2022", () => {
   assert.equal(byDay.size, 28);
   assert.equal(meanOf(byDay, p.months).tenths, 10);
   assert.equal(meanOf(byDay, p.months, Math.max(...byDay.values())).tenths, 15);
-  const rows = [row("saalbach", 10, 28, 31), row("radstadt", 12, 31, 31), row("other", 20, 31, 31)];
+  const rows = [row("saalbach", 10, 28, 31), row("radstadt", 12, 31, 31), row("other", 20, 31, 31), row("fourth", 30, 31, 31)];
   const r = rankMeans(rows, -1, p.months, () => byDay);
   assert.deepEqual(names(r), ["radstadt"]);
-  assert.equal(r.of, 2);
+  assert.equal(r.of, 3);
+  // with three stations and one of them lost there is no ranking: all are named, none has lost
+  const three = rankMeans(rows.slice(0, 3), -1, p.months, () => byDay);
+  assert.deepEqual([three.ranked, three.of, three.top.length, three.lost], [false, 3, 3, []]);
   assert.deepEqual(r.lost.map((x) => [x.id, x.value, x.worst]), [["saalbach", 10, 15]]);
 });
 
@@ -34,7 +37,7 @@ test("the test passed, alone or shared; a station with every day is not tested",
   const p = period("2026-11");
   const one = new Map(p.days.slice(1).map((d, i) => [d, i === 0 ? 100 : 640])); // one day missing, the coldest 1.0
   const filled = meanOf(one, p.months, 100).tenths;
-  const run = (rival) => rankMeans([row("a", meanOf(one, p.months).tenths, 29), row("b", rival), row("c", 0)], 1, p.months, () => one);
+  const run = (rival) => rankMeans([row("a", meanOf(one, p.months).tenths, 29), row("b", rival), row("c", 0), row("d", -5)], 1, p.months, () => one);
   assert.deepEqual(names(run(filled - 1)), ["a"]);
   assert.deepEqual(names(run(filled)), ["a"]);
   assert.deepEqual(names(run(filled + 1)), ["b"]);
@@ -146,4 +149,18 @@ test("percent of typical: a wetter station with too few days counts there too", 
   const r = rankWettest([share("tamsweg", 141, true), share("b", 100, true), share("mariapfarr", 155, false), share("d", 150, false)]);
   assert.deepEqual([names(r), r.of], [["mariapfarr"], 3]);
   assert.equal(rankWettest([share("d", 150, false)]).of, 0);
+});
+
+test("hot days: 30.0 °C counts, 29.9 does not, and a month short of days leaves the count without a place", () => {
+  const p = period("2026");
+  const all = new Map(p.days.map((d, i) => [d, i < 3 ? 3000 : i < 6 ? 2995 : 1000]));
+  assert.deepEqual(daysFrom({ byDay: all }, 3000, p.months), { value: 3, n: 365, expected: 365, enough: true });
+  for (let k = 1; k <= 7; k += 1) all.delete(`2026-07-0${k}`);
+  assert.equal(daysFrom({ byDay: all }, 3000, p.months).enough, false);
+  assert.equal(daysFrom({ byDay: new Map() }, 3000, p.months), null);
+});
+
+test("the warmest year at n of N stations: only records of fifty years or more", () => {
+  const rows = [{ place: 1, of: 140, tied: false, provisional: false }, { place: 1, of: 50, tied: true, provisional: true }, { place: 1, of: 49 }, { place: 10, of: 80 }, { place: 11, of: 80 }];
+  assert.deepEqual(longRecords(rows, 50), { of: 4, first: 2, shared: 1, provisional: 1, ten: 3 });
 });

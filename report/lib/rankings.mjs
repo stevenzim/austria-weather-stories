@@ -40,6 +40,8 @@ export function rankMeans(rows, direction, months, days, moved = (row, filled) =
   const winner = [...tested].sort(better)[0];
   const shares = (r) => r.value === winner.value && r.worst === winner.worst;
   const lost = tested.filter((r) => direction * (r.value - winner.value) >= 0 && !shares(r));
+  // too few left for a ranking: every station is named with its value instead, and nobody has lost
+  if (rows.length - lost.length < LEAST) return { ...rank(rows, direction), ranked: false, lost: [] };
   return { ...rank(tested.filter((r) => !lost.includes(r)), direction), lost };
 }
 
@@ -73,8 +75,16 @@ export const rankDriest = (rows) => rank(rows.filter((r) => r.complete), -1);
  */
 export function onSide(result, direction, normal = 0) {
   const on = (r) => direction * (r.value - normal) > 0;
-  if (!result.all.length || on(result.first[0])) return result;
-  return { ...result, first: [], ...(![...result.all, ...(result.lost ?? [])].some(on) && { nobody: true }) };
+  const top = result.top.filter(on);
+  if (!result.all.length || on(result.first[0])) return { ...result, top };
+  return { ...result, first: [], top, ...(![...result.all, ...(result.lost ?? [])].some(on) && { nobody: true }) };
+}
+
+/** "The warmest year at n of N stations": rows of { place, of, tied, provisional }, one a station, each ranked in its own record. */
+export function longRecords(rows, least) {
+  const long = rows.filter((r) => r.of >= least);
+  const first = long.filter((r) => r.place === 1);
+  return { of: long.length, first: first.length, shared: first.filter((r) => r.tied).length, provisional: first.filter((r) => r.provisional).length, ten: long.filter((r) => r.place <= 10).length };
 }
 
 /** The middle station of differences from normal, and how many print above, at and below zero. In tenths. */

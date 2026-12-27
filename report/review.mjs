@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { STATES } from "./figures.mjs";
 import { period } from "./lib/period.mjs";
 import { monthPage } from "./page/month.mjs";
+import { yearPage } from "./page/year.mjs";
 import { write } from "./page/say.mjs";
 
 const RANKINGS = {
@@ -16,7 +17,10 @@ const RANKINGS = {
   coldestNight: ["Lowest temperature", "temp"],
   wettest: ["Wettest", "mm"],
   driest: ["Driest", "mm"],
+  wettestDay: ["Most rain in a day", "mm"],
   gust: ["Strongest gust", "kmh"],
+  hotDays: ["Hot days, 30 °C or more", "count"],
+  tropicalNights: ["Nights that stayed at 20 °C or more", "count"],
   aboveNormal: ["Furthest above normal", "change"],
   belowNormal: ["Furthest below normal", "change"],
   wetterThanTypical: ["Most rain against a typical month", "percent"],
@@ -30,8 +34,8 @@ const SIDE = { below: "below 1,000 m", above: "1,000 m and up" };
 const FAR = { warmest: 15, coldest: 30, hottestDay: 20, coldestNight: 40, wettest: 500, gust: 25, aboveNormal: 10, belowNormal: 10, wetterThanTypical: 50 };
 
 const CLAIMS = {
-  en: /\b(first|most|least|record|ever|never|only|every|all|none|nobody|any other|\w+est)\b/i,
-  de: /\b(erst\w*|meist\w*|wenigst\w*|rekord\w*|nie|noch nie|nur|jede\w*|alle\w*|kein\w*|am \w+sten|\w+ste[nrs]?)\b/i,
+  en: /\b(first|last|since|most|least|worst|best|record|ever|never|only|every|all|none|nobody|any other|\w+est)\b/i,
+  de: /\b(erst\w*|letzt\w*|zuletzt|seit|größt\w*|höchst\w*|meist\w*|wenigst\w*|rekord\w*|nie|noch nie|nur|jede\w*|alle\w*|kein\w*|am \w+sten|\w+ste[nrs]?)\b/i,
 };
 const NUMBER_WORDS = {
   en: /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|twice|double)\b/i,
@@ -72,9 +76,9 @@ export function reviewSheet(figures, text) {
         const places = r.top.map((t, i) => `${t.place}. ${t.name} ${write(figures, `${base}.${side}.${key}.top.${i}.value`, unit, "en")}${t.dates ? ` (${t.dates.join(", ")})` : ""}, ${t.n} of ${t.expected} days`);
         rows.push(`| ${cell(name)} | ${r.of} | ${cell(places.join("<br>"))} |`);
         const [a, b] = [r.top[0], r.top.find((t) => t.place > 1)];
-        if (a && a.n < a.expected) odd.push(`${where}: **${a.name}** is first for "${name}" with ${a.expected - a.n} day(s) missing.`);
+        for (const w of r.first) if (w.n < w.expected) odd.push(`${where}: **${w.name}** is first for "${name}" with ${w.expected - w.n} day(s) missing.`);
         if (r.first.length > 1 && where === "Austria") odd.push(`${where}: a shared first place for "${name}": ${r.first.map((t) => t.name).join(", ")}.`);
-        if (a && b && FAR[key] && Math.abs(a.value - b.value) >= FAR[key]) odd.push(`${where}: **${a.name}** is far ahead of ${b.name} for "${name}". A faulty reading?`);
+        if (a && b && FAR[key] && Math.abs(a.value - b.value) >= FAR[key] * (key === "wettest" && figures.period.length === 4 ? 12 : 1)) odd.push(`${where}: **${a.name}** is far ahead of ${b.name} for "${name}". A faulty reading?`);
         for (const l of r.lost ?? []) odd.push(`${where}: **${l.name}** prints better for "${name}", but lost the place: ${l.expected - l.n} day(s) missing.`);
         if (r.nobody) odd.push(`${where}: nobody for "${name}": no station was on that side.`);
       }
@@ -86,7 +90,7 @@ export function reviewSheet(figures, text) {
   for (const w of figures.withheld) odd.push(`${w.name} has no percentage of a typical total: ${w.why}.`);
   for (const a of figures.setAside ?? []) odd.push(`Set aside by hand: ${a.station}, ${a.parameter}, ${a.date}: ${a.reason}.`);
 
-  const [en, de] = ["en", "de"].map((l) => blocks(monthPage(figures, text, l)));
+  const [en, de] = ["en", "de"].map((l) => blocks((figures.period.length === 4 ? yearPage : monthPage)(figures, text, l)));
   out.push("## Odd, or worth a second look", "", ...(odd.length ? odd.map((o) => `- ${o}`) : ["Nothing."]), "");
   out.push("## Before publishing, by hand", "", "- [ ] Hold the extremes against GeoSphere's own review: about 50 of its stations are not in our data.", "- [ ] Someone whose first language is German has read the sentences below.", "- [ ] Every claim below is true.", "");
   out.push("## Sentences that claim a first, a most or a record, or hold a number as a word", "");
