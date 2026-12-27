@@ -1,0 +1,80 @@
+/**
+ * Stations compared with each other (methodology, section 15). A place is decided by the value as the page prints it:
+ * equal prints share it, and all are named. At least three stations, or there is no ranking.
+ */
+import { divide, middleTwice } from "./exact.mjs";
+import { meanOf } from "./stations.mjs";
+
+export const LINE = 1000; // metres; the words on the page are "below 1,000 m" and "1,000 m and up"
+export const isHigh = (station) => station.elevation >= LINE;
+export const LEAST = 3;
+
+/**
+ * rows: [{ id, value, n, expected, ... }] with value in the unit printed. direction: 1 highest first, -1 lowest first.
+ * Returns the number ranked, the winners, and the first places for the review sheet.
+ */
+export function rank(rows, direction) {
+  const sorted = [...rows].sort((a, b) => direction * (b.value - a.value) || (a.id < b.id ? -1 : 1));
+  const placed = sorted.map((r) => ({ ...r, place: 1 + sorted.filter((o) => direction * (o.value - r.value) > 0).length }));
+  return { of: rows.length, ranked: rows.length >= LEAST, first: placed.filter((r) => r.place === 1), top: placed.filter((r) => r.place <= 3), all: placed };
+}
+
+/**
+ * Warmest (direction 1) or coldest (-1) by a mean, or the difference from normal. A station with days missing stands in the contest for
+ * first place with its worst case: each missing day at the station's own least helpful daily mean of the period. The first place goes to
+ * the best worst case, and among equal ones to the best print; stations printing the same as the winner, with the same worst case, share it.
+ * A station that prints more than the winner has lost by this test: it has no place, is not counted, and is named on the review sheet.
+ * `days(id)` gives a station's daily means.
+ */
+export function rankMeans(rows, direction, months, days, moved = (row, filled) => filled.tenths) {
+  const tested = rows.map((r) => {
+    if (r.n >= r.expected) return { ...r, worst: r.value };
+    const byDay = days(r.id);
+    if (byDay.size !== r.n) throw new Error(`${r.name}: its mean rests on ${r.n} days, but ${byDay.size} daily means are here`);
+    const fill = direction > 0 ? Math.min(...byDay.values()) : Math.max(...byDay.values());
+    return { ...r, worst: moved(r, meanOf(byDay, months, fill), byDay, months) };
+  });
+  if (!tested.length) return { ...rank([], direction), lost: [] };
+  const better = (a, b) => direction * (b.worst - a.worst) || direction * (b.value - a.value);
+  const winner = [...tested].sort(better)[0];
+  const lost = tested.filter((r) => direction * (r.value - winner.value) > 0);
+  const result = rank(tested.filter((r) => !lost.includes(r)), direction);
+  // a station that prints the winner's value but would fall behind it with its days filled does not share the place
+  const first = result.first.filter((r) => r.worst === winner.worst);
+  return { ...result, first, lost };
+}
+
+/** For a difference from normal: the served difference, moved by as much as filling the gaps moves the mean. In tenths. */
+export function movedDifference(row, filled, byDay, months) {
+  const own = meanOf(byDay, months);
+  return divide(row.value * own.days + filled.total - own.total, own.days);
+}
+
+/**
+ * Wettest, in millimetres or against the typical total: a station with too few days joins, "at least", when it has already printed
+ * more than every station with enough. Of several such stations only the highest.
+ */
+export function rankWettest(rows) {
+  const enough = rows.filter((r) => r.enough);
+  const most = Math.max(...enough.map((r) => r.value));
+  const wetter = rows.filter((r) => !r.enough && r.value > most);
+  const highest = Math.max(...wetter.map((r) => r.value));
+  const result = rank([...enough, ...wetter.filter((r) => r.value === highest)], 1);
+  for (const r of result.all) r.atLeast = r.n < r.expected;
+  return result;
+}
+
+/** Driest: only stations with every day. */
+export const rankDriest = (rows) => rank(rows.filter((r) => r.complete), -1);
+
+/** "Above normal" is said only of a print above the normal, "below" only of one below it. Otherwise nobody is on that side. */
+export function onSide(result, direction, normal = 0) {
+  const there = result.first.length && direction * (result.first[0].value - normal) > 0;
+  return there ? result : { ...result, first: [], nobody: true };
+}
+
+/** The middle station of differences from normal, and how many print above, at and below zero. In tenths. */
+export function middleStation(rows) {
+  const v = rows.map((r) => r.value);
+  return { of: v.length, middle: divide(middleTwice(v), 2), below: v.filter((x) => x < 0).length, at: v.filter((x) => x === 0).length, above: v.filter((x) => x > 0).length };
+}
