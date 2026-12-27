@@ -30,7 +30,7 @@ export function checkReport(body, figures, lang) {
     if (unescape(text) !== saved && !unescape(text).endsWith(` ${saved}`)) wrong.push(`shows "${unescape(text)}" where the saved figure is "${saved}" (${path})`);
   }
   if (!shown.length) wrong.push("shows no saved figure at all");
-  const rest = body.replace(MARKED, " ").replace(AXIS, " ").replace(/<title>[^<]*<\/title>/g, " ").replace(/<[^>]+>/g, " ");
+  const rest = body.replace(MARKED, " ").replace(AXIS, " ").replace(/<p class="correction">[\s\S]*?<\/p>/g, " ").replace(/<title>[^<]*<\/title>/g, " ").replace(/<[^>]+>/g, " ");
   for (const n of typedNumbers(unescape(rest))) wrong.push(`the number ${n} is on the page, but in no saved figure`);
   return { wrong, shown: shown.sort() };
 }

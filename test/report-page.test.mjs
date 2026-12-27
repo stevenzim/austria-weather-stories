@@ -77,3 +77,9 @@ test("the review sheet lists the first three, a lost place, claims and every Ger
   assert.match(sheet, /\| Der kälteste November seit 1993\. \| The coldest November since 1993\. \|/);
   assert.equal(blocks(page("en")).length, blocks(page("de")).length);
 });
+
+test("a correction is shown with its date, and may quote the old number", () => {
+  const t = { ...text, corrections: [{ date: "2027-02-03", en: "Bregenz had 6.4 °C, not 6.3.", de: "Bregenz hatte 6,4 °C, nicht 6,3." }] };
+  assert.match(page("de", t), /Korrigiert am 3\. Februar 2027\.<\/strong> Bregenz hatte 6,4/);
+  assert.deepEqual(checkReport(page("en", t), f, "en").wrong, []);
+});
