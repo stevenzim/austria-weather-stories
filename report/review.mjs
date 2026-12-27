@@ -87,6 +87,10 @@ export function reviewSheet(figures, text) {
   };
   const main = table("austria", "Austria");
   const states = Object.entries(STATES).map(([code, name]) => [name, table(`states.${code}`, name)]);
+  for (const w of figures.wouldBeFirst ?? []) {
+    const other = (w.where === "austria" ? figures.austria : figures.states[w.where])[w.side][w.key].first[0].name;
+    odd.push(`${STATES[w.where] ?? "Austria"}: the page calls **${other}** the ${w.key} ${SIDE[w.side]}, but **${w.name}**, ${w.n} of ${w.expected} days, is ${w.key} even at its worst. Say so in text.json's "note".`);
+  }
   for (const w of figures.withheld) odd.push(`${w.name} has no percentage of a typical total: ${w.why}.`);
   for (const a of figures.setAside ?? []) odd.push(`Set aside by hand: ${a.station}, ${a.parameter}, ${a.date}: ${a.reason}.`);
 

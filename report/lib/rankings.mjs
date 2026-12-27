@@ -84,7 +84,7 @@ export function onSide(result, direction, normal = 0) {
 export function longRecords(rows, least) {
   const long = rows.filter((r) => r.of >= least);
   const first = long.filter((r) => r.place === 1);
-  return { of: long.length, first: first.length, shared: first.filter((r) => r.tied).length, provisional: first.filter((r) => r.provisional).length, ten: long.filter((r) => r.place <= 10).length };
+  return { of: long.length, first: first.length, shared: first.filter((r) => r.tied).length, provisional: first.filter((r) => r.provisional).length, ten: long.filter((r) => r.place <= 10).length, tenProvisional: long.filter((r) => r.place <= 10 && r.provisional).length };
 }
 
 /** The middle station of differences from normal, and how many print above, at and below zero. In tenths. */

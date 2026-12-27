@@ -43,7 +43,8 @@ export async function fetchPeriod(p, source, say = console.log) {
     }
   }
   const aside = own("set-aside.json").filter((a) => a.parameter === "tmean").map((a) => a.station);
-  const gaps = mean.stations.filter((s) => (s.value ?? null) !== null && (s.n < s.n_expected || aside.includes(s.series_id))).map((s) => s.series_id);
+  // Days missing: for the test of a first place, and for a station too short of days that would be first all the same.
+  const gaps = mean.stations.filter((s) => s.n > 0 && (s.n < s.n_expected || aside.includes(s.series_id))).map((s) => s.series_id);
   await source.all(gaps.map((id) => q.days(p, "tmean", id)));
   for (const m of ["rr", "fx"]) await source.all(ids.filter((id) => q.hasNormal(about.get(id), m)).map((id) => q.years(p, m, id)));
   if (p.kind === "year") {

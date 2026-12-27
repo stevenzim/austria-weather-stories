@@ -48,7 +48,7 @@ export function write(figures, path, unit, lang) {
 }
 
 /** Digits a text may hold: years, the two periods, the 1,000 m line, and words of a definition. */
-export const TYPED = /1991–2020|1961–1990|1[,.]000[\u00a0 -]?m\b|\b(?:19|20)\d\d\b|\b(?:20|30)\u00a0?\s?°C\b|\b7\u00a0?\s?(?:am|Uhr)\b|CC BY 4\.0/g;
+export const TYPED = /1991–2020|1961–1990|1[,.]000[\u00a0 -]?m\b|\b(?:19|20)\d\d\b|\b(?:20|30)\u00a0?\s?°C or more\b|\b(?:ab|unter) (?:20|30)\u00a0?\s?°C|\b7\u00a0?\s?(?:am|Uhr)\b|CC BY 4\.0/g;
 export const typedNumbers = (text) => text.replace(TYPED, "").match(/\d[\d.,]*/g) ?? [];
 
 const PLACE = /\{([^{}|]+)\|([a-z]+)\}/g;

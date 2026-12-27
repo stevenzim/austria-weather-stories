@@ -5,7 +5,7 @@ import { parts } from "./parts.mjs";
 import { monthName } from "./say.mjs";
 
 export function monthPage(figures, text, lang) {
-  const { say, own, fig, pick, extremes, tile, nation, notice, cards, oddity, notes } = parts(figures, text, lang);
+  const { say, own, fig, pick, extremes, tile, nation, notice, cards, note, oddity, notes } = parts(figures, text, lang);
   const [year, month] = figures.period.split("-");
   const middle = figures.middle.middle;
   const word = middle < 0 ? "cold" : "heat";
@@ -37,7 +37,7 @@ ${dots(figures, lang, pick("Each station's difference from its own average", "Di
 
 <section aria-labelledby="extremes"><h2 id="extremes">${pick("Who was warmest, wettest, windiest?", "Wo war es am wärmsten, nassesten, windigsten?")}</h2>
 ${extremes()}
-<p class="small">${pick("Warmest and coldest go by the average of the whole month. These are the extremes among our stations; Austria has more.", "Am wärmsten und am kältesten: nach dem Mittel des ganzen Monats. Das sind die Extreme unter unseren Stationen; in Österreich gibt es noch andere.")}</p></section>
+<p class="small">${pick("Warmest and coldest go by the average of the whole month. These are the extremes among our stations; Austria has more.", "Am wärmsten und am kältesten: nach dem Mittel des ganzen Monats. Das sind die Extreme unter unseren Stationen; in Österreich gibt es noch andere.")}</p>${note}</section>
 
 <section aria-labelledby="rain"><h2 id="rain">${pick("Where did it rain more than usual?", "Wo gab es mehr Niederschlag als sonst?")}</h2>
 <p>${own(text.rain)}</p>
