@@ -179,7 +179,11 @@ test("a station too short of days, but colder even at its worst, is reported", (
   const stations = [{ series_id: "b", display_name: "B", state_code: "AT-7", elevation_m: 3437, value: null, n: 20 }];
   const read = (name) => (name === "map/tmean" ? { stations } : { points });
   const group = (coldest) => ({ above: { warmest: { ranked: true, first: [{ value: 33 }] }, coldest: { ranked: true, first: [{ value: coldest }] } } });
-  const found = (coldest) => wouldBeFirst(p, read, { austria: group(coldest), states: { "AT-7": group(-900) } }).map((x) => [x.where, x.key, x.worst]);
+  const found = (coldest, rows = [], aside = []) => wouldBeFirst(p, read, { austria: group(coldest), states: { "AT-7": group(-900) } }, rows, aside).map((x) => [x.where, x.key, x.worst]);
   assert.deepEqual(found(-70), [["austria", "coldest", -75]]); // 19 days at -9.0 and 11 at -5.0
   assert.deepEqual(found(-80), []);
+  assert.deepEqual(found(-70, [{ id: "b", mean: { value: -88 } }]), []); // it has a mean, so it is in the ranking itself
+  // served with a mean, but without one since a reading was set aside: no row.mean, so it is looked at
+  stations[0].value = -8.8;
+  assert.deepEqual(found(-70, [{ id: "b" }], [{ station: "b", parameter: "tmean", date: p.days[11] }]), [["austria", "coldest", -74]]);
 });

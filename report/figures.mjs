@@ -89,9 +89,10 @@ export function ownRecord(answer, year) {
  * Stations too short of days for a mean that would be warmest or coldest even at their worst (section 15.2). They have no place, but the
  * page must not call another station the coldest without a word about them.
  */
-export function wouldBeFirst(p, read, result, setAside = []) {
+export function wouldBeFirst(p, read, result, rows, setAside = []) {
   const out = [];
-  for (const s of read("map/tmean").stations.filter((x) => (x.value ?? null) === null && x.n > 0)) {
+  const placed = new Set(rows.filter((r) => r.mean).map((r) => r.id)); // a mean lost to a reading set aside is missing here too
+  for (const s of read("map/tmean").stations.filter((x) => !placed.has(x.series_id) && x.n > 0)) {
     const { byDay } = daily(read(`tmean/${s.series_id}`), p.days, setAside.filter((a) => a.station === s.series_id && a.parameter === "tmean"));
     if (!byDay.size) continue;
     for (const [group, where] of [[result.austria, "austria"], [result.states[s.state_code], s.state_code]]) {
@@ -208,7 +209,7 @@ if (process.argv[1]?.endsWith("report/figures.mjs")) {
   const rows = stationRows(p, read, setAside);
   const days = (id) => daily(read(`tmean/${id}`), p.days, setAside.filter((a) => a.station === id && a.parameter === "tmean")).byDay;
   const out = { fetched: folder.split("/").at(-1), setAside: setAside.filter((a) => a.date >= p.first && a.date <= p.last), ...figures(p, rows, days), ...(p.kind === "year" && { months: monthly(p, read, setAside) }) };
-  out.wouldBeFirst = wouldBeFirst(p, read, out, setAside);
+  out.wouldBeFirst = wouldBeFirst(p, read, out, rows, setAside);
   const file = join("drafts", p.key, "figures.json");
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
