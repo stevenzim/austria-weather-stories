@@ -11,6 +11,8 @@ import { period } from "./lib/period.mjs";
 import * as q from "./lib/questions.mjs";
 import { RAW_FOLDER, Source } from "./lib/source.mjs";
 
+const own = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
+const NO_THERMOMETER = own("no-thermometer.json").stations;
 const NAMES = { rr: "Rain", fx: "Gusts", tmax: "Highs", tmin: "Lows" };
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Vienna" }).format(new Date());
 
@@ -25,7 +27,7 @@ export async function fetchPeriod(p, source, say = console.log) {
   await source.all(["tmean", "tmax", "tmin"].map((m) => q.map(p, m)));
   const mean = source.read("map/tmean");
   if (mean.period_status !== "complete") throw new Error(`The source does not count ${p.key} as over yet. Run it again tomorrow.`);
-  const ids = [...new Set(["tmean", "tmax", "tmin"].flatMap((m) => source.read(`map/${m}`).stations.map((s) => s.series_id)))].sort();
+  const ids = [...new Set(["tmean", "tmax", "tmin"].flatMap((m) => source.read(`map/${m}`).stations.map((s) => s.series_id)).concat(NO_THERMOMETER))].sort();
   say(`${ids.length} stations.`);
 
   await source.all(ids.map(q.station));
@@ -40,7 +42,7 @@ export async function fetchPeriod(p, source, say = console.log) {
       throw new Error(`${p.last} has not arrived yet (${NAMES[m].toLowerCase()}: ${there} of ${reported} stations). Run it again tomorrow.`);
     }
   }
-  const aside = JSON.parse(readFileSync(new URL("set-aside.json", import.meta.url), "utf8")).filter((a) => a.parameter === "tmean").map((a) => a.station);
+  const aside = own("set-aside.json").filter((a) => a.parameter === "tmean").map((a) => a.station);
   const gaps = mean.stations.filter((s) => (s.value ?? null) !== null && (s.n < s.n_expected || aside.includes(s.series_id))).map((s) => s.series_id);
   await source.all(gaps.map((id) => q.days(p, "tmean", id)));
   for (const m of ["rr", "fx"]) await source.all(ids.filter((id) => q.hasNormal(about.get(id), m)).map((id) => q.years(p, m, id)));

@@ -1,0 +1,4 @@
+{
+  "about": "Stations that measure rain or gusts but no temperature. The source's maps list stations by temperature, so these are asked for by name.",
+  "stations": ["at.oberoesterreich.dachstein-hunerkogel", "at.tirol.hahnenkamm-sonnenrast"]
+}

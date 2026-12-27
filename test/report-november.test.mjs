@@ -17,9 +17,9 @@ for (const [key, below, above] of [
   ["coldest", ["Liebenau-Gugu", 3, 187], ["Brunnenkogel", -84, 48]],
   ["hottestDay", ["Leibnitz-Wagna", 183, 188], ["Brand", 153, 48]],
   ["coldestNight", ["Liebenau-Gugu", -137, 188], ["Brunnenkogel", -178, 48]],
-  ["wettest", ["Alberschwende", 1664, 182], ["Schröcken", 1466, 44]],
-  ["driest", ["Laa an der Thaya Kläranlage", 230, 181], ["Obertauern", 254, 43]],
-  ["gust", ["Jauerling", 114, 185], ["Kölnbreinsperre", 127, 48]],
+  ["wettest", ["Alberschwende", 1664, 182], ["Schröcken", 1466, 45]],
+  ["driest", ["Laa an der Thaya Kläranlage", 230, 181], ["Obertauern", 254, 44]],
+  ["gust", ["Jauerling", 114, 185], ["Kölnbreinsperre", 127, 49]],
   ["belowNormal", ["Jauerling", -20, 112], ["Kanzelhöhe", -18, 27]],
   ["aboveNormal", ["Bregenz", 6, 112], ["Holzgau", 1, 27]],
   ["wetterThanTypical", ["Kollerschlag", 168, 108], ["Sillian", 132, 27]],
@@ -48,4 +48,17 @@ test("a Bundesland with nothing up high, and one with a single station, has no r
   assert.equal(f.states["AT-9"].above.warmest.of, 0);
   const one = f.states["AT-4"].above.warmest;
   assert.deepEqual([one.of, one.ranked, one.top[0].name], [1, false, "Dachstein-Schladminger Gletscher"]);
+});
+
+test("November 2026: Laterns-Gapfohl prints the lowest mean of Vorarlberg's high stations, but a missing day costs it the place", () => {
+  const r = f.states["AT-8"].above.coldest;
+  assert.deepEqual([r.first.map((x) => [x.name, x.value]), r.of], [[["Mittelberg", 25]], 4]);
+  assert.deepEqual(r.lost.map((x) => [x.name, x.value, x.worst, x.n]), [["Laterns-Gapfohl", 24, 26, 29]]);
+});
+
+test("stations without a thermometer take part in rain and gusts", () => {
+  const of = (id) => rows.find((r) => r.id === id);
+  assert.ok(of("at.oberoesterreich.dachstein-hunerkogel").gust);
+  assert.ok(of("at.tirol.hahnenkamm-sonnenrast").rain);
+  assert.deepEqual([f.stations.all, f.stations.provisional, f.stations.mean], [240, 209, 235]);
 });
