@@ -15,21 +15,40 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const STATES = { "AT-1": "Burgenland", "AT-2": "Kärnten", "AT-3": "Niederösterreich", "AT-4": "Oberösterreich", "AT-5": "Salzburg", "AT-6": "Steiermark", "AT-7": "Tirol", "AT-8": "Vorarlberg", "AT-9": "Wien" };
 const T = (v) => tenths(hundredths(v));
 
+const NO_THERMOMETER = JSON.parse(readFileSync(join(HERE, "no-thermometer.json"), "utf8")).stations;
+
+/** A high or a low set aside takes that day's mean with it, and a mean can only be built again from its days. Anything else stops here. */
+function checkSetAside(p, setAside, read) {
+  for (const { station, parameter, date } of setAside.filter((a) => a.date >= p.first && a.date <= p.last)) {
+    if (["tmax", "tmin"].includes(parameter) && !setAside.some((a) => a.station === station && a.parameter === "tmean" && a.date === date)) {
+      throw new Error(`set-aside.json: ${station}, ${date}: with ${parameter} the day's tmean must be set aside too`);
+    }
+    if (parameter === "tmean" && !read(`tmean/${station}`)) throw new Error(`set-aside.json: ${station}, ${date}: its daily means are not here. Fetch again.`);
+  }
+}
+
 /** One row a station. `read(name)` gives a fetched answer or null. */
 export function stationRows(p, read, setAside = []) {
   const map = read("map/tmean");
   const known = new Map(["tmin", "tmax", "tmean"].flatMap((m) => read(`map/${m}`).stations.map((s) => [s.series_id, s])));
+  for (const id of NO_THERMOMETER) {
+    const s = read(`station/${id}`);
+    if (!s) throw new Error(`${id} was not asked for. Fetch again.`);
+    if (!known.has(id)) known.set(id, s);
+  }
+  checkSetAside(p, setAside, read);
   const means = new Map(map.stations.map((s) => [s.series_id, s]));
   const out = [];
   for (const [id, s] of known) {
     const aside = (m) => setAside.filter((a) => a.station === id && a.parameter === m);
+    const inPeriod = (m) => aside(m).some((a) => a.date >= p.first && a.date <= p.last);
     const day = (m) => daily(read(`${m}/${id}`), p.days, aside(m));
     const row = { id, name: s.display_name, state: s.state_code, elevation: s.elevation_m };
     const mean = means.get(id);
     if (mean && (mean.value ?? null) !== null) {
       row.mean = { value: T(mean.value), n: mean.n, expected: mean.n_expected, provisional: mean.n_provisional_days };
       if (mean.status === "ok") row.difference = { value: T(mean.anomaly), n: mean.n, expected: mean.n_expected };
-      if (aside("tmean").length) withoutSetAside(row, daily(read(`tmean/${id}`), p.days), day("tmean"), p.months);
+      if (inPeriod("tmean")) withoutSetAside(row, daily(read(`tmean/${id}`), p.days), day("tmean"), p.months);
     }
     for (const [m, pick] of [["tmax", Math.max], ["tmin", Math.min]]) {
       const e = extreme(day(m), pick);
@@ -38,11 +57,11 @@ export function stationRows(p, read, setAside = []) {
     row.provisional = Boolean(row.mean?.provisional) || ["rr", "fx", "tmax", "tmin"].some((m) => day(m).provisional > 0);
     const rain = rainTotal(day("rr"), p.months);
     if (rain) row.rain = rain;
-    const share = rainShare(read(`years/rr/${id}`), p.year, rain);
+    const share = rainShare(read(`years/rr/${id}`), p.year, rain, inPeriod("rr"));
     if (share) row.share = share;
     const gust = extreme(day("fx"), Math.max);
     if (gust) row.gust = { value: kmh(gust.value), ms: gust.value, dates: gust.dates, n: gust.n, expected: p.days.length };
-    const wind = gustDifference(read(`years/fx/${id}`), p.year, gust, p.days.length);
+    const wind = gustDifference(read(`years/fx/${id}`), p.year, gust, p.days.length, inPeriod("fx"));
     if (wind) row.gustDifference = wind;
     if (["mean", "tmax", "tmin", "rain", "gust"].some((k) => row[k])) out.push(row); // a silent station is not one of ours this time
   }
@@ -137,7 +156,7 @@ if (process.argv[1]?.endsWith("report/figures.mjs")) {
   const setAside = JSON.parse(readFileSync(join(HERE, "set-aside.json"), "utf8"));
   const rows = stationRows(p, read, setAside);
   const days = (id) => daily(read(`tmean/${id}`), p.days, setAside.filter((a) => a.station === id && a.parameter === "tmean")).byDay;
-  const out = { fetched: folder.split("/").at(-1), ...figures(p, rows, days) };
+  const out = { fetched: folder.split("/").at(-1), setAside: setAside.filter((a) => a.date >= p.first && a.date <= p.last), ...figures(p, rows, days) };
   const file = join("drafts", p.key, "figures.json");
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);

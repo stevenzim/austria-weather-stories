@@ -117,8 +117,27 @@ test("a normal with a year not fully checked is not used: Bad Ischl, 2014", () =
   assert.match(rainShare(list, 2026, own(200)).withheld, /not fully checked/);
 });
 
+test("a gust or a rain day set aside moves the comparison with it", () => {
+  const list = years(20.9, [20], { anomaly: -1.6 });
+  assert.throws(() => gustDifference(list, 2026, { value: 1910, n: 29 }, 30), /is not the listed/);
+  assert.equal(gustDifference(list, 2026, { value: 1910, n: 29 }, 30, true).kmh, -12); // -1.6 less 1.8 more: -3.4 m/s
+  assert.equal(rainShare(years(49.7, [40, 47.9, 48, 60]), 2026, own(324), true).percent, 68);
+});
+
+test("the same print, but a worse worst case: no share of the place, and not counted", () => {
+  const p = period("2026-11");
+  const gap = new Map(p.days.slice(1).map((d, i) => [d, i === 0 ? 400 : 1021])); // 10.0, at worst 9.8
+  const r = rankMeans([row("full", 100), row("gap", 100, 29), row("c", 50), row("d", 40)], 1, p.months, () => gap);
+  assert.deepEqual([names(r), r.of, r.lost.map((x) => x.id)], [["full"], 3, ["gap"]]);
+  const two = rankMeans([row("full", 90), row("gap", 100, 29)], 1, p.months, () => gap);
+  assert.deepEqual([two.ranked, two.of, two.lost], [false, 2, []]);
+});
+
 test("nobody is named above normal when every station was below", () => {
   assert.equal(onSide(rank([row("a", 0), row("b", -1), row("c", -5)], 1), 1).nobody, true);
+  assert.equal(onSide(rank([], 1), 1).nobody, undefined);
+  const lostOne = { ...rank([row("a", 0), row("b", -1), row("c", -5)], 1), lost: [row("d", 1, 28)] };
+  assert.deepEqual([onSide(lostOne, 1).nobody, onSide(lostOne, 1).first], [undefined, []]);
   assert.deepEqual(names(onSide(rank([row("a", 101), row("b", 90), row("c", 80)], 1), 1, 100)), ["a"]);
 });
 
@@ -126,4 +145,5 @@ test("percent of typical: a wetter station with too few days counts there too", 
   const share = (id, value, enough) => ({ id, value, enough, n: enough ? 30 : 28, expected: 30 });
   const r = rankWettest([share("tamsweg", 141, true), share("b", 100, true), share("mariapfarr", 155, false), share("d", 150, false)]);
   assert.deepEqual([names(r), r.of], [["mariapfarr"], 3]);
+  assert.equal(rankWettest([share("d", 150, false)]).of, 0);
 });

@@ -53,7 +53,7 @@ const FLOOR = 50; // 5 mm, in tenths (ADR-0164)
  * Rain as a share of the station's typical total: the median of the 1991–2020 totals (section 3.1).
  * `answer` is the station's ranked list. Null where the station has no normal, `withheld` where the normal is too small.
  */
-export function rainShare(answer, year, own) {
+export function rainShare(answer, year, own, setAside = false) {
   if (!answer) return null;
   const members = answer.years.filter((r) => r.caveats.includes("plotted_year_inside_baseline"));
   const row = answer.years.find((r) => r.year === year);
@@ -63,17 +63,21 @@ export function rainShare(answer, year, own) {
   // A listed year may hold days that are not quality-checked; the normal's own member then differs and is not served.
   if (members.some((r) => r.n_provisional_days > 0)) return { withheld: "a year of its normal is not fully checked" };
   const value = own.value * 10;
-  if (row && hundredths(row.value) !== value) throw new Error(`${answer.series_id}: our rain total ${own.value / 10} is not the listed ${row.value}`);
+  if (row && !setAside && hundredths(row.value) !== value) throw new Error(`${answer.series_id}: our rain total ${own.value / 10} is not the listed ${row.value}`);
   const totals = members.map((r) => hundredths(r.value));
   const middle = middleTwice(totals); // doubled hundredths
   if (middle < 2 * 10 * FLOOR || sum(totals) < 10 * FLOOR * totals.length) return { withheld: "its typical total is under 5 mm" };
   return { percent: divide(value * 200, middle), typical: divide(middle, 20), members: totals.length, n: own.n, expected: own.expected, enough: own.enough, complete: own.complete };
 }
 
-/** The strongest gust against the average strongest gust of the same period: km/h, from the served difference in m/s. */
-export function gustDifference(answer, year, gust, expected) {
+/**
+ * The strongest gust against the average strongest gust of the same period: km/h, from the served difference in m/s. With a gust set
+ * aside, the difference moves by as much as the strongest gust does.
+ */
+export function gustDifference(answer, year, gust, expected, setAside = false) {
   const row = answer?.years.find((r) => r.year === year);
   if (!row || row.anomaly === null || !gust) return null;
-  if (hundredths(row.value) !== gust.value) throw new Error(`${answer.series_id}: our gust ${gust.value / 100} is not the listed ${row.value}`);
-  return { kmh: divide(hundredths(row.anomaly) * 36, 1000), n: gust.n, expected, complete: gust.n === expected };
+  const moved = gust.value - hundredths(row.value);
+  if (moved && !setAside) throw new Error(`${answer.series_id}: our gust ${gust.value / 100} is not the listed ${row.value}`);
+  return { kmh: divide((hundredths(row.anomaly) + moved) * 36, 1000), n: gust.n, expected, complete: gust.n === expected };
 }

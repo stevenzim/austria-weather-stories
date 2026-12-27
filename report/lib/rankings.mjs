@@ -22,11 +22,13 @@ export function rank(rows, direction) {
 /**
  * Warmest (direction 1) or coldest (-1) by a mean, or the difference from normal. A station with days missing stands in the contest for
  * first place with its worst case: each missing day at the station's own least helpful daily mean of the period. The first place goes to
- * the best worst case, and among equal ones to the best print; stations printing the same as the winner, with the same worst case, share it.
- * A station that prints more than the winner has lost by this test: it has no place, is not counted, and is named on the review sheet.
+ * the best worst case, and among equal ones to the best print; stations equal in both share it. A station that prints the same as the
+ * winner or better, and does not share the place, has lost by this test: it has no place, is not counted, and is named on the review
+ * sheet. With fewer than three stations there is no ranking, so no test.
  * `days(id)` gives a station's daily means.
  */
 export function rankMeans(rows, direction, months, days, moved = (row, filled) => filled.tenths) {
+  if (rows.length < LEAST) return { ...rank(rows, direction), lost: [] };
   const tested = rows.map((r) => {
     if (r.n >= r.expected) return { ...r, worst: r.value };
     const byDay = days(r.id);
@@ -34,14 +36,11 @@ export function rankMeans(rows, direction, months, days, moved = (row, filled) =
     const fill = direction > 0 ? Math.min(...byDay.values()) : Math.max(...byDay.values());
     return { ...r, worst: moved(r, meanOf(byDay, months, fill), byDay, months) };
   });
-  if (!tested.length) return { ...rank([], direction), lost: [] };
   const better = (a, b) => direction * (b.worst - a.worst) || direction * (b.value - a.value);
   const winner = [...tested].sort(better)[0];
-  const lost = tested.filter((r) => direction * (r.value - winner.value) > 0);
-  const result = rank(tested.filter((r) => !lost.includes(r)), direction);
-  // a station that prints the winner's value but would fall behind it with its days filled does not share the place
-  const first = result.first.filter((r) => r.worst === winner.worst);
-  return { ...result, first, lost };
+  const shares = (r) => r.value === winner.value && r.worst === winner.worst;
+  const lost = tested.filter((r) => direction * (r.value - winner.value) >= 0 && !shares(r));
+  return { ...rank(tested.filter((r) => !lost.includes(r)), direction), lost };
 }
 
 /** For a difference from normal: the served difference, moved by as much as filling the gaps moves the mean. In tenths. */
@@ -56,6 +55,7 @@ export function movedDifference(row, filled, byDay, months) {
  */
 export function rankWettest(rows) {
   const enough = rows.filter((r) => r.enough);
+  if (!enough.length) return rank([], 1);
   const most = Math.max(...enough.map((r) => r.value));
   const wetter = rows.filter((r) => !r.enough && r.value > most);
   const highest = Math.max(...wetter.map((r) => r.value));
@@ -67,10 +67,14 @@ export function rankWettest(rows) {
 /** Driest: only stations with every day. */
 export const rankDriest = (rows) => rank(rows.filter((r) => r.complete), -1);
 
-/** "Above normal" is said only of a print above the normal, "below" only of one below it. Otherwise nobody is on that side. */
+/**
+ * "Above normal" is said only of a print above the normal, "below" only of one below it. `nobody` only where no station at all prints a
+ * value on that side, one that lost the test of days missing included, and never where there is no station.
+ */
 export function onSide(result, direction, normal = 0) {
-  const there = result.first.length && direction * (result.first[0].value - normal) > 0;
-  return there ? result : { ...result, first: [], nobody: true };
+  const on = (r) => direction * (r.value - normal) > 0;
+  if (!result.all.length || on(result.first[0])) return result;
+  return { ...result, first: [], ...(![...result.all, ...(result.lost ?? [])].some(on) && { nobody: true }) };
 }
 
 /** The middle station of differences from normal, and how many print above, at and below zero. In tenths. */
