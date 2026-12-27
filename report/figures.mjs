@@ -1,0 +1,145 @@
+/**
+ * Fetched answers to the figures of one report: `node report/figures.mjs 2026-12` writes drafts/2026-12/figures.json.
+ * No network. Every rule is the methodology's section 15; the numbers are whole tenths (or whole km/h and per cent), as printed.
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { divide, hundredths, kmh, tenths } from "./lib/exact.mjs";
+import { enoughForMean, period } from "./lib/period.mjs";
+import { isHigh, middleStation, movedDifference, onSide, rank, rankDriest, rankMeans, rankWettest } from "./lib/rankings.mjs";
+import { daily, extreme, gustDifference, meanOf, rainShare, rainTotal } from "./lib/stations.mjs";
+import { RAW_FOLDER, Source } from "./lib/source.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const STATES = { "AT-1": "Burgenland", "AT-2": "Kärnten", "AT-3": "Niederösterreich", "AT-4": "Oberösterreich", "AT-5": "Salzburg", "AT-6": "Steiermark", "AT-7": "Tirol", "AT-8": "Vorarlberg", "AT-9": "Wien" };
+const T = (v) => tenths(hundredths(v));
+
+/** One row a station. `read(name)` gives a fetched answer or null. */
+export function stationRows(p, read, setAside = []) {
+  const map = read("map/tmean");
+  const known = new Map(["tmin", "tmax", "tmean"].flatMap((m) => read(`map/${m}`).stations.map((s) => [s.series_id, s])));
+  const means = new Map(map.stations.map((s) => [s.series_id, s]));
+  const out = [];
+  for (const [id, s] of known) {
+    const aside = (m) => setAside.filter((a) => a.station === id && a.parameter === m);
+    const day = (m) => daily(read(`${m}/${id}`), p.days, aside(m));
+    const row = { id, name: s.display_name, state: s.state_code, elevation: s.elevation_m };
+    const mean = means.get(id);
+    if (mean && (mean.value ?? null) !== null) {
+      row.mean = { value: T(mean.value), n: mean.n, expected: mean.n_expected, provisional: mean.n_provisional_days };
+      if (mean.status === "ok") row.difference = { value: T(mean.anomaly), n: mean.n, expected: mean.n_expected };
+      if (aside("tmean").length) withoutSetAside(row, daily(read(`tmean/${id}`), p.days), day("tmean"), p.months);
+    }
+    for (const [m, pick] of [["tmax", Math.max], ["tmin", Math.min]]) {
+      const e = extreme(day(m), pick);
+      if (e) row[m] = { value: tenths(e.value), dates: e.dates, n: e.n, expected: p.days.length };
+    }
+    row.provisional = Boolean(row.mean?.provisional) || ["rr", "fx", "tmax", "tmin"].some((m) => day(m).provisional > 0);
+    const rain = rainTotal(day("rr"), p.months);
+    if (rain) row.rain = rain;
+    const share = rainShare(read(`years/rr/${id}`), p.year, rain);
+    if (share) row.share = share;
+    const gust = extreme(day("fx"), Math.max);
+    if (gust) row.gust = { value: kmh(gust.value), ms: gust.value, dates: gust.dates, n: gust.n, expected: p.days.length };
+    const wind = gustDifference(read(`years/fx/${id}`), p.year, gust, p.days.length);
+    if (wind) row.gustDifference = wind;
+    if (["mean", "tmax", "tmin", "rain", "gust"].some((k) => row[k])) out.push(row); // a silent station is not one of ours this time
+  }
+  return out.sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+/** A day of the mean set aside: the mean is built again without it, and the difference moves by as much. */
+function withoutSetAside(row, all, kept, months) {
+  if (!enoughForMean(kept.byDay, months)) {
+    delete row.mean;
+    delete row.difference;
+    return;
+  }
+  const before = meanOf(all.byDay, months);
+  const after = meanOf(kept.byDay, months);
+  const now = { n: kept.byDay.size, expected: months.flat().length };
+  row.mean = { ...now, value: after.tenths, provisional: kept.provisional };
+  if (row.difference) row.difference = { ...now, value: divide(row.difference.value * after.days + after.total - before.total, after.days) };
+}
+
+/** Rows of one measurement, flat, for a ranking. */
+const pick = (rows, key, value = "value") => rows.filter((r) => r[key] && r[key][value] !== undefined).map((r) => ({ id: r.id, name: r.name, state: r.state, elevation: r.elevation, ...r[key], value: r[key][value] }));
+
+/** All rankings among these stations, which are on one side of the line. */
+export function rankings(p, rows, days) {
+  const mean = pick(rows, "mean");
+  const difference = pick(rows, "difference");
+  const rain = pick(rows, "rain");
+  const share = pick(rows, "share", "percent");
+  const gust = pick(rows, "gustDifference", "kmh");
+  return {
+    warmest: rankMeans(mean, 1, p.months, days),
+    coldest: rankMeans(mean, -1, p.months, days),
+    hottestDay: rank(pick(rows, "tmax"), 1),
+    coldestNight: rank(pick(rows, "tmin"), -1),
+    wettest: rankWettest(rain),
+    driest: rankDriest(rain),
+    gust: rank(pick(rows, "gust"), 1),
+    aboveNormal: onSide(rankMeans(difference, 1, p.months, days, movedDifference), 1),
+    belowNormal: onSide(rankMeans(difference, -1, p.months, days, movedDifference), -1),
+    wetterThanTypical: onSide(rankWettest(share), 1, 100),
+    drierThanTypical: onSide(rankDriest(share), -1, 100),
+    gustAbove: onSide(rank(gust, 1), 1),
+    gustBelow: onSide(rankDriest(gust), -1),
+  };
+}
+
+/** What is kept of a ranking: the number ranked, the winners, and the first three places for the review sheet. */
+function brief(r) {
+  const cut = ({ id, name, elevation, state, value, n, expected, dates, atLeast, worst, place, ms }) =>
+    ({ place, id, name, state, elevation, value, n, expected, ...(dates && { dates }), ...(ms && { ms }), ...(atLeast && { atLeast }), ...(n < expected && worst !== undefined && { worst }) });
+  return { of: r.of, ranked: r.ranked, ...(r.nobody && { nobody: true }), first: r.first.map(cut), top: r.top.map(cut), ...(r.lost?.length && { lost: r.lost.map(cut) }) };
+}
+
+export function figures(p, rows, days) {
+  const sides = (set) => Object.fromEntries([["below", (r) => !isHigh(r)], ["above", isHigh]].map(([side, on]) => {
+    const here = set.filter(on);
+    return [side, Object.fromEntries(Object.entries(rankings(p, here, days)).map(([k, r]) => [k, brief(r)]))];
+  }));
+  const withMean = rows.filter((r) => r.mean);
+  const normal = rows.filter((r) => r.difference);
+  return {
+    period: p.key,
+    from: p.first,
+    to: p.last,
+    stations: { mean: withMean.length, all: rows.length, provisional: rows.filter((r) => r.provisional).length, normal: normal.length, rain: rows.filter((r) => r.rain?.enough).length, gust: rows.filter((r) => r.gust).length },
+    middle: middleStation(normal.map((r) => r.difference)),
+    austria: sides(rows),
+    states: Object.fromEntries(Object.keys(STATES).map((s) => [s, sides(rows.filter((r) => r.state === s))])),
+    withheld: rows.filter((r) => r.share?.withheld).map((r) => ({ id: r.id, name: r.name, why: r.share.withheld })),
+    differences: normal.map((r) => ({ id: r.id, name: r.name, state: r.state, high: isHigh(r), value: r.difference.value })).sort((a, b) => a.value - b.value || (a.id < b.id ? -1 : 1)),
+    shares: rows.filter((r) => r.share?.enough).map((r) => ({ id: r.id, name: r.name, state: r.state, high: isHigh(r), percent: r.share.percent, typical: r.share.typical, total: r.rain.value })).sort((a, b) => a.percent - b.percent || (a.id < b.id ? -1 : 1)),
+  };
+}
+
+export function newestRun(key) {
+  const folder = join(RAW_FOLDER, "runs", key);
+  const runs = existsSync(folder) ? readdirSync(folder).filter((f) => /^\d{4}-\d\d-\d\d$/.test(f)).sort() : [];
+  if (!runs.length) throw new Error(`Nothing has been fetched for ${key} yet.`);
+  return join(folder, runs.at(-1));
+}
+
+export function reader(folder) {
+  const source = new Source(folder, { base: "" });
+  return (name) => (existsSync(source.file(name)) ? source.read(name) : null);
+}
+
+if (process.argv[1]?.endsWith("report/figures.mjs")) {
+  const p = period(process.argv[2] ?? "");
+  const folder = newestRun(p.key);
+  const read = reader(folder);
+  const setAside = JSON.parse(readFileSync(join(HERE, "set-aside.json"), "utf8"));
+  const rows = stationRows(p, read, setAside);
+  const days = (id) => daily(read(`tmean/${id}`), p.days, setAside.filter((a) => a.station === id && a.parameter === "tmean")).byDay;
+  const out = { fetched: folder.split("/").at(-1), ...figures(p, rows, days) };
+  const file = join("drafts", p.key, "figures.json");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
+  console.log(`${file}: ${out.stations.mean} stations, ${out.stations.normal} with a normal.`);
+}
