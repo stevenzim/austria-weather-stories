@@ -9,11 +9,14 @@ const TOP = [
 ];
 
 export function yearPage(figures, text, lang) {
-  const { say, own, fig, pick, value, extremes, tile, nation, notice, cards, oddity, notes } = parts(figures, text, lang);
+  const { say, own, fig, pick, value, extremes, tile, nation, notice, cards, note, oddity, notes } = parts(figures, text, lang);
   const year = figures.period;
   const cold = figures.middle.middle < 0;
 
-  const record = figures.long.first
+  if (text.moments.length !== 5) throw new Error(`"The year in five moments" has ${text.moments.length}`);
+  const record = !figures.long.ten
+    ? tile("cold", fig("middle.below", "count"), pick("Stations colder than normal", "Stationen kälter als normal"), say("Out of {middle.of|count} with an average for 1991–2020.", "Von {middle.of|count} mit einem Mittel 1991–2020."))
+    : figures.long.first
     ? tile("heat", fig("long.first", "count"), pick("Stations with their warmest year on record", "Stationen mit ihrem wärmsten Jahr der Messreihe"), say("Out of {long.of|count} with at least half a century of data.", "Von {long.of|count} mit Daten aus mindestens einem halben Jahrhundert."))
     : tile("heat", fig("long.ten", "count"), pick("Stations where it was among the ten warmest years", "Stationen, an denen es unter die zehn wärmsten Jahre kam"), say("Out of {long.of|count} with at least half a century of data.", "Von {long.of|count} mit Daten aus mindestens einem halben Jahrhundert."));
   const tiles = [
@@ -23,13 +26,14 @@ export function yearPage(figures, text, lang) {
     nation("heat", "gust", "kmh", "The strongest gust", "Die stärkste Böe"),
   ];
 
-  const provisional = figures.long.first && figures.long.provisional
-    ? ` ${say("At {long.provisional|count} of them that rests on days that are not fully checked yet.", "An {long.provisional|count} davon beruht das auf Tagen, die noch nicht vollständig geprüft sind.")}`
+  const [many, open, left] = figures.long.first ? ["long.first", "long.provisional", figures.long.provisional] : ["long.ten", "long.tenProvisional", figures.long.tenProvisional];
+  const provisional = left
+    ? ` ${say(`At {${open}|count} of these {${many}|count} stations, the year holds days that are not fully checked yet.`, `An {${open}|count} dieser {${many}|count} Stationen enthält das Jahr Tage, die noch nicht vollständig geprüft sind.`)}`
     : "";
   const shared = figures.long.shared ? ` ${say("At {long.shared|count} of them it shares the place with an earlier year.", "An {long.shared|count} davon teilt es sich den Platz mit einem früheren Jahr.")}` : "";
   const history = figures.long.first
     ? say("It was the warmest year on record at {long.first|count} of the {long.of|count} stations with at least half a century of data.", "Es war das wärmste Jahr der Messreihe an {long.first|count} der {long.of|count} Stationen mit Daten aus mindestens einem halben Jahrhundert.") + shared + provisional
-    : say("It was among the ten warmest years at {long.ten|count} of the {long.of|count} stations with at least half a century of data, and the warmest at none.", "An {long.ten|count} der {long.of|count} Stationen mit Daten aus mindestens einem halben Jahrhundert zählte es zu den zehn wärmsten Jahren, an keiner war es das wärmste.");
+    : say("It was among the ten warmest years at {long.ten|count} of the {long.of|count} stations with at least half a century of data, and the warmest at none.", "An {long.ten|count} der {long.of|count} Stationen mit Daten aus mindestens einem halben Jahrhundert zählte es zu den zehn wärmsten Jahren, an keiner war es das wärmste.") + provisional;
 
   const summer = TOP.map(([key, en, de]) => {
     const r = figures.austria.below[key];
@@ -62,7 +66,7 @@ ${text.moments.map((m) => `<li><p>${own(m)}</p></li>`).join("\n")}
 ${dots(figures, lang, pick("Each station's difference from its own average", "Die Abweichung jeder Station von ihrem eigenen Mittel"))}</div></section>
 
 <section aria-labelledby="summer"><h2 id="summer">${pick("How was the summer?", "Wie war der Sommer?")}</h2>
-<p>${say("{hotStations|count} of {countedStations|count} stations had at least one hot day, {tropicalStations|count} at least one tropical night.", "{hotStations|count} von {countedStations|count} Stationen hatten mindestens einen Hitzetag, {tropicalStations|count} mindestens eine Tropennacht.")}</p>
+<p>${say("{hotStations|count} of {hotCounted|count} stations had at least one hot day, {tropicalStations|count} of {tropicalCounted|count} at least one tropical night.", "{hotStations|count} von {hotCounted|count} Stationen hatten mindestens einen Hitzetag, {tropicalStations|count} von {tropicalCounted|count} mindestens eine Tropennacht.")}</p>
 <div class="trio two">${summer}</div></section>
 
 <section aria-labelledby="rain"><h2 id="rain">${pick("Where was it wet, where dry?", "Wo war es nass, wo trocken?")}</h2>
@@ -72,7 +76,7 @@ ${shares(figures, STATES, lang, pick("Each station's rain as a share of its typi
 
 <section aria-labelledby="extremes"><h2 id="extremes">${pick("Who was warmest, wettest, windiest?", "Wo war es am wärmsten, nassesten, windigsten?")}</h2>
 ${extremes()}
-<p class="small">${pick("Warmest and coldest go by the average of the whole year. These are the extremes among our stations; Austria has more.", "Am wärmsten und am kältesten: nach dem Mittel des ganzen Jahres. Das sind die Extreme unter unseren Stationen; in Österreich gibt es noch andere.")}</p></section>
+<p class="small">${pick("Warmest and coldest go by the average of the whole year. These are the extremes among our stations; Austria has more.", "Am wärmsten und am kältesten: nach dem Mittel des ganzen Jahres. Das sind die Extreme unter unseren Stationen; in Österreich gibt es noch andere.")}</p>${note}</section>
 
 <section aria-labelledby="states"><h2 id="states">${pick("What about where you live?", "Und bei Ihnen?")}</h2>
 ${cards()}</section>

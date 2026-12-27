@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { period } from "../report/lib/period.mjs";
+import { ownRecord, wouldBeFirst } from "../report/figures.mjs";
 import { longRecords, middleStation, movedDifference, onSide, rank, rankDriest, rankMeans, rankWettest } from "../report/lib/rankings.mjs";
 import { daily, daysFrom, extreme, gustDifference, meanOf, rainShare, rainTotal } from "../report/lib/stations.mjs";
 
@@ -162,5 +163,23 @@ test("hot days: 30.0 °C counts, 29.9 does not, and a month short of days leaves
 
 test("the warmest year at n of N stations: only records of fifty years or more", () => {
   const rows = [{ place: 1, of: 140, tied: false, provisional: false }, { place: 1, of: 50, tied: true, provisional: true }, { place: 1, of: 49 }, { place: 10, of: 80 }, { place: 11, of: 80 }];
-  assert.deepEqual(longRecords(rows, 50), { of: 4, first: 2, shared: 1, provisional: 1, ten: 3 });
+  assert.deepEqual(longRecords(rows, 50), { of: 4, first: 2, shared: 1, provisional: 1, ten: 3, tenProvisional: 1 });
+});
+
+test("a year is ranked among the years up to its own", () => {
+  const answer = { years: [[2023, 2], [2024, 1], [2022, 4], [2025, 3], [2020, null]].map(([year, rank]) => ({ year, rank, tier: "checked" })) };
+  assert.deepEqual(ownRecord(answer, 2023), { place: 1, of: 2, tied: false, provisional: false });
+  assert.deepEqual(ownRecord(answer, 2025), { place: 3, of: 4, tied: false, provisional: false });
+  assert.equal(ownRecord(answer, 2020), undefined);
+});
+
+test("a station too short of days, but colder even at its worst, is reported", () => {
+  const p = period("2026-11");
+  const points = p.days.slice(10).map((date, i) => ({ date, value: i ? -9 : -5, tier: "checked" }));
+  const stations = [{ series_id: "b", display_name: "B", state_code: "AT-7", elevation_m: 3437, value: null, n: 20 }];
+  const read = (name) => (name === "map/tmean" ? { stations } : { points });
+  const group = (coldest) => ({ above: { warmest: { ranked: true, first: [{ value: 33 }] }, coldest: { ranked: true, first: [{ value: coldest }] } } });
+  const found = (coldest) => wouldBeFirst(p, read, { austria: group(coldest), states: { "AT-7": group(-900) } }).map((x) => [x.where, x.key, x.worst]);
+  assert.deepEqual(found(-70), [["austria", "coldest", -75]]); // 19 days at -9.0 and 11 at -5.0
+  assert.deepEqual(found(-80), []);
 });

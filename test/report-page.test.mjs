@@ -30,6 +30,8 @@ test("numbers in both languages: marks, a real minus sign, whole tenths", () => 
 test("a typed number stops the page; years, periods and the line do not", () => {
   assert.deepEqual(typedNumbers("1991–2020, 1,000 m, 1.000\u00a0m, der 1.000-m-Grenze, 2026, 7 am, 7 Uhr"), []);
   assert.deepEqual(typedNumbers("It was 39.7 °C"), ["39.7"]);
+  assert.deepEqual(typedNumbers("30 °C or more, ab 30 °C, nie unter 20 °C"), []);
+  assert.deepEqual(typedNumbers("It fell to −20 °C and Vienna reached 30 °C"), ["20", "30"]);
   assert.throws(() => sentence(both("It was 39.7 °C.", "Es waren 39,7 °C."), f, "en"), /typed number/);
 });
 

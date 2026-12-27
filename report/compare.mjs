@@ -11,7 +11,7 @@ const json = (...path) => JSON.parse(readFileSync(join(...path), "utf8"));
 export function comparison(before, after) {
   const changed = changedFigures(before, after);
   if (!changed.length) return ["No figure has changed."];
-  const lead = changed.filter(([p]) => /^(middle|stations)\.|\.first\./.test(p) && !/\.id$/.test(p));
+  const lead = changed.filter(([p]) => /^(middle|stations|long|months|nation)\.|^(hot|tropical)|\.first\./.test(p) && !/\.id$/.test(p));
   const lines = [`${changed.length} figure(s) differ, ${lead.length} of them in a headline or a first place.`, ""];
   if (lead.length) lines.push("| Figure | Published | Now |", "|---|---|---|", ...lead.map(([p, a, b]) => `| ${p} | ${a ?? "–"} | ${b ?? "–"} |`));
   return lines;

@@ -5,7 +5,7 @@ export const NEEDS = {
     data: ["period_status", "stations"],
     "data.stations": ["series_id", "display_name", "state_code", "elevation_m", "status", "value", "anomaly", "n", "n_expected", "n_provisional_days", "qc_status"],
   },
-  "/v1/series/{series_id}": { asks: [], data: ["series_id", "parameters", "baselines"], "data.baselines": ["parameter_id", "period_id", "eligible"], "data.parameters": ["parameter_id", "last_date"] },
+  "/v1/series/{series_id}": { asks: [], data: ["series_id", "parameters", "baselines"], "data.baselines": ["parameter_id", "period_id", "eligible"], "data.parameters": ["parameter_id", "first_date"] },
   "/v1/series/{series_id}/observations": { asks: ["parameter", "from", "to"], data: ["series_id", "points"], "data.points": ["date", "value", "tier", "admitted"] },
   "/v1/series/{series_id}/aggregate": {
     asks: ["parameter", "period", "baseline"],

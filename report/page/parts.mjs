@@ -84,7 +84,7 @@ export function parts(figures, text, lang) {
   /** The single most extreme reading of all our stations, every station that shares it with its days. */
   const nation = (kind, key, unit, en, de) => {
     const r = figures.nation[key];
-    return tile(kind, fig(`nation.${key}.first.0.value`, unit), pick(en, de), r.first.map((_, i) => say(`{nation.${key}.first.${i}.name|text}, {nation.${key}.first.${i}.dates|dates}`, `{nation.${key}.first.${i}.name|text}, {nation.${key}.first.${i}.dates|dates}`)).join("; ") + ".");
+    return tile(kind, fig(`nation.${key}.first.0.value`, unit), pick(`${en} at our stations`, `${de} an unseren Stationen`), r.first.map((_, i) => say(`{nation.${key}.first.${i}.name|text}, {nation.${key}.first.${i}.dates|dates}`, `{nation.${key}.first.${i}.name|text}, {nation.${key}.first.${i}.dates|dates}`)).join("; ") + ".");
   };
   const span = figures.period.length === 4 ? ["the year", "des Jahres"] : ["the month", "des Monats"];
   const notice = figures.stations.provisional
@@ -92,10 +92,11 @@ export function parts(figures, text, lang) {
         `Noch nicht endgültig: An {stations.provisional|count} unserer {stations.all|count} Stationen sind einzelne Tage ${span[1]} noch nicht vollständig qualitätsgeprüft und können sich leicht ändern.`)}</p>`
     : "";
   const cards = () => `<div class="states">\n${Object.keys(STATES).map(card).join("\n")}\n</div>`;
+  const note = text.note ? `<p class="small">${own(text.note)}</p>` : "";
   const oddity = text.oddity ? `<section aria-labelledby="oddity"><h2 id="oddity">${pick("Did you know?", "Wussten Sie das?")}</h2>\n<p>${own(text.oddity)}</p></section>\n` : "";
   const notes = `<div class="notes">
 ${corrections(text, lang)}
 <p>${say("Average means the average of 1991–2020 at the same station. Gauges catch too little in wind and snow. Stations have moved and got new instruments; the figures are not adjusted for that.",
     "Mittel heißt das Mittel 1991–2020 derselben Station. Messgeräte fangen bei Wind und Schnee zu wenig auf. Stationen wurden verlegt und bekamen neue Geräte; um solche Brüche sind die Werte nicht bereinigt.")} <a href="${pick("/how-we-count/", "/de/wie-wir-zaehlen/")}">${pick("How we count", "Wie wir zählen")}</a></p></div>`;
-  return { say, own, fig, pick, value, extremes, tile, nation, notice, cards, oddity, notes };
+  return { say, own, fig, pick, value, extremes, tile, nation, notice, cards, note, oddity, notes };
 }
