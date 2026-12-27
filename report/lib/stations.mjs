@@ -1,6 +1,6 @@
 /** Raw answers to one row a station: every figure a ranking needs, exact, with its days. No comparison between stations here. */
 import { divide, hundredths, middleTwice, sum, tenths } from "./exact.mjs";
-import { enoughForSum } from "./period.mjs";
+import { enoughForMean, enoughForSum } from "./period.mjs";
 
 /** Daily values by date, in hundredths. A raw value is not used, and neither is a reading set aside by hand. */
 export function daily(answer, days, setAside = []) {
@@ -21,6 +21,13 @@ export function extreme({ byDay }, pick) {
   if (!byDay.size) return null;
   const value = pick(...byDay.values());
   return { value, dates: [...byDay].filter(([, v]) => v === value).map(([d]) => d), n: byDay.size };
+}
+
+/** Days at or above a threshold (30 °C for a hot day, 20 °C at the lowest for a tropical night), with the days a count needs (section 4.2). */
+export function daysFrom({ byDay }, threshold, months) {
+  if (!byDay.size) return null;
+  const expected = months.flat().length;
+  return { value: [...byDay.values()].filter((v) => v >= threshold).length, n: byDay.size, expected, enough: enoughForMean(byDay, months) };
 }
 
 /** Rain: each month's total to a tenth, then the months added (section 2.4). In tenths of a millimetre. */

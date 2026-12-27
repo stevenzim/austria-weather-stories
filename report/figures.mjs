@@ -7,8 +7,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { divide, hundredths, kmh, tenths } from "./lib/exact.mjs";
 import { enoughForMean, period } from "./lib/period.mjs";
-import { isHigh, middleStation, movedDifference, onSide, rank, rankDriest, rankMeans, rankWettest } from "./lib/rankings.mjs";
-import { daily, extreme, gustDifference, meanOf, rainShare, rainTotal } from "./lib/stations.mjs";
+import { isHigh, longRecords, middleStation, movedDifference, onSide, rank, rankDriest, rankMeans, rankWettest } from "./lib/rankings.mjs";
+import { LONG } from "./lib/questions.mjs";
+import { daily, daysFrom, extreme, gustDifference, meanOf, rainShare, rainTotal } from "./lib/stations.mjs";
 import { RAW_FOLDER, Source } from "./lib/source.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -23,7 +24,7 @@ function checkSetAside(p, setAside, read) {
     if (["tmax", "tmin"].includes(parameter) && !setAside.some((a) => a.station === station && a.parameter === "tmean" && a.date === date)) {
       throw new Error(`set-aside.json: ${station}, ${date}: with ${parameter} the day's tmean must be set aside too`);
     }
-    if (parameter === "tmean" && !read(`tmean/${station}`)) throw new Error(`set-aside.json: ${station}, ${date}: its daily means are not here. Fetch again.`);
+    if (parameter === "tmean" && (read("map/tmean").stations.find((s) => s.series_id === station)?.value ?? null) !== null && !read(`tmean/${station}`)) throw new Error(`set-aside.json: ${station}, ${date}: its daily means are not here. Fetch again.`);
   }
 }
 
@@ -55,6 +56,14 @@ export function stationRows(p, read, setAside = []) {
       if (e) row[m] = { value: tenths(e.value), dates: e.dates, n: e.n, expected: p.days.length };
     }
     row.provisional = Boolean(row.mean?.provisional) || ["rr", "fx", "tmax", "tmin"].some((m) => day(m).provisional > 0);
+    const rainDay = extreme(day("rr"), Math.max);
+    if (rainDay) row.rainDay = { value: tenths(rainDay.value), dates: rainDay.dates, n: rainDay.n, expected: p.days.length };
+    if (p.kind === "year") {
+      const [hot, tropical] = [daysFrom(day("tmax"), 3000, p.months), daysFrom(day("tmin"), 2000, p.months)];
+      if (hot) row.hot = hot;
+      if (tropical) row.tropical = tropical;
+      row.long = ownRecord(read(`long/${id}`), p.year);
+    }
     const rain = rainTotal(day("rr"), p.months);
     if (rain) row.rain = rain;
     const share = rainShare(read(`years/rr/${id}`), p.year, rain, inPeriod("rr"));
@@ -67,6 +76,16 @@ export function stationRows(p, read, setAside = []) {
   }
   return out.sort((a, b) => (a.id < b.id ? -1 : 1));
 }
+
+/** The year's place in the station's own record, from the warm end (section 3.5). */
+function ownRecord(answer, year) {
+  const r = answer?.years.find((x) => x.year === year);
+  if (!r || r.rank === null) return undefined;
+  return { place: r.rank, of: r.rank_out_of, tied: answer.years.some((x) => x.year !== year && x.rank === r.rank), provisional: r.tier !== "checked" };
+}
+
+/** The twelve months: the middle station of each, from the month's own map. */
+export const monthly = (p, read) => p.months.map((_, i) => ({ month: i + 1, ...middleStation(read(`months/${i + 1}`).stations.filter((s) => s.status === "ok").map((s) => ({ value: T(s.anomaly) }))) }));
 
 /** A day of the mean set aside: the mean is built again without it, and the difference moves by as much. */
 function withoutSetAside(row, all, kept, months) {
@@ -99,7 +118,9 @@ export function rankings(p, rows, days) {
     coldestNight: rank(pick(rows, "tmin"), -1),
     wettest: rankWettest(rain),
     driest: rankDriest(rain),
+    wettestDay: onSide(rank(pick(rows, "rainDay"), 1), 1),
     gust: rank(pick(rows, "gust"), 1),
+    ...(p.kind === "year" && { hotDays: onSide(rankWettest(pick(rows, "hot")), 1), tropicalNights: onSide(rankWettest(pick(rows, "tropical")), 1) }),
     aboveNormal: onSide(rankMeans(difference, 1, p.months, days, movedDifference), 1),
     belowNormal: onSide(rankMeans(difference, -1, p.months, days, movedDifference), -1),
     wetterThanTypical: onSide(rankWettest(share), 1, 100),
@@ -128,12 +149,19 @@ export function figures(p, rows, days) {
     from: p.first,
     to: p.last,
     stations: { mean: withMean.length, all: rows.length, provisional: rows.filter((r) => r.provisional).length, normal: normal.length, rain: rows.filter((r) => r.rain?.enough).length, gust: rows.filter((r) => r.gust).length },
+    ...(p.kind === "year" && {
+      long: longRecords(rows.map((r) => r.long).filter(Boolean), LONG),
+      hotStations: rows.filter((r) => r.hot?.value > 0).length,
+      tropicalStations: rows.filter((r) => r.tropical?.value > 0).length,
+      countedStations: rows.filter((r) => r.hot).length,
+    }),
     middle: middleStation(normal.map((r) => r.difference)),
+    nation: Object.fromEntries([["hottestDay", "tmax", 1], ["coldestNight", "tmin", -1], ["wettestDay", "rainDay", 1], ["gust", "gust", 1]].map(([k, key, d]) => [k, brief(rank(pick(rows, key), d))])),
     austria: sides(rows),
     states: Object.fromEntries(Object.keys(STATES).map((s) => [s, sides(rows.filter((r) => r.state === s))])),
     withheld: rows.filter((r) => r.share?.withheld).map((r) => ({ id: r.id, name: r.name, why: r.share.withheld })),
     differences: normal.map((r) => ({ id: r.id, name: r.name, state: r.state, high: isHigh(r), value: r.difference.value })).sort((a, b) => a.value - b.value || (a.id < b.id ? -1 : 1)),
-    shares: rows.filter((r) => r.share?.enough).map((r) => ({ id: r.id, name: r.name, state: r.state, high: isHigh(r), percent: r.share.percent, typical: r.share.typical, total: r.rain.value })).sort((a, b) => a.percent - b.percent || (a.id < b.id ? -1 : 1)),
+    shares: rows.filter((r) => r.share?.enough).map((r) => ({ id: r.id, name: r.name, state: r.state, high: isHigh(r), percent: r.share.percent, typical: r.share.typical, total: r.rain.value, ...(!r.share.complete && { atLeast: true }) })).sort((a, b) => a.percent - b.percent || (a.id < b.id ? -1 : 1)),
   };
 }
 
@@ -156,7 +184,7 @@ if (process.argv[1]?.endsWith("report/figures.mjs")) {
   const setAside = JSON.parse(readFileSync(join(HERE, "set-aside.json"), "utf8"));
   const rows = stationRows(p, read, setAside);
   const days = (id) => daily(read(`tmean/${id}`), p.days, setAside.filter((a) => a.station === id && a.parameter === "tmean")).byDay;
-  const out = { fetched: folder.split("/").at(-1), setAside: setAside.filter((a) => a.date >= p.first && a.date <= p.last), ...figures(p, rows, days) };
+  const out = { fetched: folder.split("/").at(-1), setAside: setAside.filter((a) => a.date >= p.first && a.date <= p.last), ...figures(p, rows, days), ...(p.kind === "year" && { months: monthly(p, read) }) };
   const file = join("drafts", p.key, "figures.json");
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);

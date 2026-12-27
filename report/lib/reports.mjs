@@ -17,12 +17,13 @@ export function reports({ drafts = process.env.DRAFTS === "1", published = "src/
     }
   }
   return [...found.values()].flatMap((r) =>
-    ["en", "de"].map((lang) => ({ ...r, lang, title: plain(r.text.title, r.figures, lang), description: plain(r.text.description, r.figures, lang), label: r.text.label[lang], path: address(r.key, lang) })),
+    ["en", "de"].map((lang) => ({ ...r, lang, title: plain(r.text.title, r.figures, lang), description: plain(r.text.description, r.figures, lang), label: r.text.label[lang], path: address(r.key, lang, r.text.slug) })),
   );
 }
 
-export function address(key, lang) {
+/** `slug` only where the plain address is taken, as by the older report on Vienna's 2025. */
+export function address(key, lang, slug = key) {
   const month = key.includes("-");
-  return lang === "en" ? `/${month ? "monthly" : "yearly"}/${key}/` : `/de/${month ? "monat" : "jahr"}/${key}/`;
+  return lang === "en" ? `/${month ? "monthly" : "yearly"}/${slug}/` : `/de/${month ? "monat" : "jahr"}/${slug}/`;
 }
 

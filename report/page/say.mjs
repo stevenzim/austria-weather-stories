@@ -23,6 +23,7 @@ const S = "\u00a0"; // keeps a number and its unit on one line
 export const UNITS = {
   temp: (v, l) => `${number(v, 1, l)}${S}°C`,
   change: (v, l) => `${number(v, 1, l, true)}${S}°C`,
+  tenths: (v, l) => number(v, 1, l, true), // on a bar, where the axis has the unit
   size: (v, l) => `${number(Math.abs(v), 1, l)}${S}°C`, // beside a word such as "below"
   mm: (v, l) => `${number(v, 1, l)}${S}mm`,
   kmh: (v, l) => `${number(v, 0, l)}${S}km/h`,
@@ -47,7 +48,7 @@ export function write(figures, path, unit, lang) {
 }
 
 /** Digits a text may hold: years, the two periods, the 1,000 m line, and words of a definition. */
-export const TYPED = /1991–2020|1961–1990|1[,.]000[\u00a0 -]?m\b|\b(?:19|20)\d\d\b|\b7\u00a0?\s?(?:am|Uhr)\b|CC BY 4\.0/g;
+export const TYPED = /1991–2020|1961–1990|1[,.]000[\u00a0 -]?m\b|\b(?:19|20)\d\d\b|\b(?:20|30)\u00a0?\s?°C\b|\b7\u00a0?\s?(?:am|Uhr)\b|CC BY 4\.0/g;
 export const typedNumbers = (text) => text.replace(TYPED, "").match(/\d[\d.,]*/g) ?? [];
 
 const PLACE = /\{([^{}|]+)\|([a-z]+)\}/g;

@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { lastDayArrived } from "../report/lib/arrived.mjs";
 import { whatIsGone } from "../report/lib/needs.mjs";
+import { longRecord } from "../report/lib/questions.mjs";
+import { period } from "../report/lib/period.mjs";
 import { Source, untilQuiet } from "../report/lib/source.mjs";
 
 const at = (h, m, s) => Date.UTC(2026, 11, 28, h, m, s);
@@ -79,4 +81,13 @@ test("the last day has arrived when 90 % of the stations that reported have it",
   // a station silent all month does not count, and a raw value is not an arrival
   assert.deepEqual(lastDayArrived([...full, station(["2026-10-01"]), null], ...range), { reported: 9, there: 9, ok: true });
   assert.equal(lastDayArrived([station(["2026-11-30"], "raw")], ...range).ok, false);
+});
+
+test("every station that can have fifty years is asked for its rank, whatever its normals", () => {
+  const p = period("2024");
+  const station = (first, ...baselines) => ({ parameters: [{ parameter_id: "tmean", first_date: first }], baselines: baselines.map((period_id) => ({ parameter_id: "tmean", period_id, eligible: true })) });
+  assert.match(longRecord(p, "a", station("1886-10-01", "por", "1991-2020")).path, /period=ANN&baseline=1991-2020$/);
+  assert.match(longRecord(p, "a", station("1975-06-01", "por")).path, /baseline=por$/); // no 1991-2020 normal: its whole record
+  assert.equal(longRecord(p, "a", station("1976-01-01", "por")), null); // 49 years at most
+  assert.equal(longRecord(p, "a", station("1950-01-01")), null); // the source refuses a station without any baseline
 });

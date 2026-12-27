@@ -1,5 +1,6 @@
 /** One page a report and language, drawn from its saved figures (report/page/). */
 import { monthPage } from "../../report/page/month.mjs";
+import { yearPage } from "../../report/page/year.mjs";
 
 export const data = {
   layout: "story.njk",
@@ -15,5 +16,5 @@ export const data = {
 };
 
 export function render({ report }) {
-  return monthPage(report.figures, report.text, report.lang);
+  return (report.key.length === 4 ? yearPage : monthPage)(report.figures, report.text, report.lang);
 }

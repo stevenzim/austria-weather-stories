@@ -59,8 +59,8 @@ test("a figure that changed after the page was written is found, and so is a str
 test("a station with a day missing is wettest with \"at least\", and a side without stations says so", () => {
   const de = page("de");
   assert.match(de, /mindestens <span class="num" data-f="states\.AT-4\.above\.wettest\.top\.0\.value"/);
-  assert.equal(de.split("Wir haben hier keine Station ab 1.000 m.").length - 1, 3);
-  assert.match(page("en"), /We have no station at 1,000 m or higher here\./);
+  assert.equal(de.split("Von hier haben wir keine Werte ab 1.000 m.").length - 1, 3);
+  assert.match(page("en"), /We have no figures from 1,000 m or higher here\./);
 });
 
 test("a warm month turns the tiles round", () => {
@@ -82,4 +82,21 @@ test("a correction is shown with its date, and may quote the old number", () => 
   const t = { ...text, corrections: [{ date: "2027-02-03", en: "Bregenz had 6.4 °C, not 6.3.", de: "Bregenz hatte 6,4 °C, nicht 6,3." }] };
   assert.match(page("de", t), /Korrigiert am 3\. Februar 2027\.<\/strong> Bregenz hatte 6,4/);
   assert.deepEqual(checkReport(page("en", t), f, "en").wrong, []);
+});
+
+test("a reading shared by a low and a high station names both, with their days", () => {
+  const g = structuredClone(f);
+  const high = g.nation.gust.first[0];
+  g.nation.gust.first.push({ ...g.austria.below.gust.first[0], value: high.value, dates: ["2026-11-18"] });
+  const html = page("en", text, g).replace(/<[^>]+>/g, "");
+  assert.match(html, /Kölnbreinsperre, 19 November; Jauerling, 18 November\./);
+});
+
+test("the zero line is drawn in a warm month too", () => {
+  for (const shift of [0, 40, 60]) {
+    const g = structuredClone(f);
+    for (const d of g.differences) d.value += shift;
+    g.middle.middle += shift;
+    assert.match(page("en", text, g), /data-axis="">0\.0°<\/text>/);
+  }
 });
