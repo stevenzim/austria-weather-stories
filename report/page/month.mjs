@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { STATES } from "../figures.mjs";
 import { dots, shares } from "./charts.mjs";
-import { at, mark, monthName, sentence } from "./say.mjs";
+import { at, corrections, mark, monthName, sentence } from "./say.mjs";
 
 const LABELS = JSON.parse(readFileSync(new URL("../labels.json", import.meta.url), "utf8"));
 const WORD = { summit: { en: "summit", de: "Gipfel" }, valley: { en: "valley", de: "Tal" } };
@@ -136,6 +136,7 @@ ${Object.keys(STATES).map(card).join("\n")}
 
 ${text.oddity ? `<section aria-labelledby="oddity"><h2 id="oddity">${pick("Did you know?", "Wussten Sie das?")}</h2>\n<p>${own(text.oddity)}</p></section>\n` : ""}
 <div class="notes">
+${corrections(text, lang)}
 <p>${say("Average means the average of 1991–2020 at the same station. Gauges catch too little in wind and snow. Stations have moved and got new instruments; the figures are not adjusted for that.",
     "Mittel heißt das Mittel 1991–2020 derselben Station. Messgeräte fangen bei Wind und Schnee zu wenig auf. Stationen wurden verlegt und bekamen neue Geräte; um solche Brüche sind die Werte nicht bereinigt.")} <a href="${pick("/how-we-count/", "/de/wie-wir-zaehlen/")}">${pick("How we count", "Wie wir zählen")}</a></p></div>`;
 }

@@ -115,3 +115,19 @@ test("without the private list nothing can be pushed", () => {
     writeFileSync(list, "secret.host\n");
   }
 });
+
+test("a published report's figures change only with a dated correction", () => {
+  const { git, commit, push } = repo();
+  const report = (middle, corrections) => ({
+    "src/reports/2026-12/figures.json": JSON.stringify({ fetched: "x", middle }),
+    "src/reports/2026-12/text.json": JSON.stringify({ corrections }),
+  });
+  commit(report(12, []));
+  assert.equal(push().status, 0);
+  git("fetch", "-q", "origin");
+  commit(report(13, []));
+  refused(push(), /1 published figure\(s\) would change \(first: middle, 12 to 13\)/);
+  commit(report(13, [{ date: "2027-02-03", en: "x", de: "y" }]));
+  const result = push();
+  assert.equal(result.status, 0, result.stderr);
+});

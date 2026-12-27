@@ -66,6 +66,10 @@ export function sentence(both, figures, lang) {
   return both[lang].replace(PLACE, (_, path, unit) => mark(figures, path, unit, lang));
 }
 
+/** Dated corrections, shown at the end of a report. They may quote an old number, so the number check leaves them out. */
+export const corrections = (text, lang) =>
+  (text.corrections ?? []).map((c) => `<p class="correction"><strong>${lang === "en" ? "Corrected on" : "Korrigiert am"} ${day(c.date, lang)} ${c.date.slice(0, 4)}.</strong> ${escape(c[lang])}</p>`).join("\n");
+
 /** The same without the marks, for titles, descriptions and picture texts. */
 export const plain = (both, figures, lang) => sentence(both, figures, lang).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 
