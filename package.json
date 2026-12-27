@@ -7,6 +7,7 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
     "start": "eleventy --serve --port=8080",
+    "draft": "DRAFTS=1 eleventy --serve --port=8080 --output=_draft",
     "build": "rm -rf _site && eleventy --quiet",
     "test": "node --test",
     "check": "node scripts/check-site.mjs"

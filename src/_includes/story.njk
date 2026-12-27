@@ -2,6 +2,7 @@
 layout: base.njk
 css: /assets/story.css
 ---
-<article class="story">
+<article class="story"{% if report %} data-report="{{ report.key }}"{% endif %}>
+{% if draft %}<p class="draft">{{ words[lang].draft }}</p>{% endif %}
 {{ content | safe }}
 </article>

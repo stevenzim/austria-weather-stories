@@ -2,6 +2,7 @@
 export default {
   en: {
     skip: "Skip to the text",
+    draft: "Draft. Not published.",
     language: "Language",
     legal: "Legal",
     imprint: "Imprint",
@@ -11,6 +12,7 @@ export default {
   },
   de: {
     skip: "Zum Text",
+    draft: "Entwurf. Nicht veröffentlicht.",
     language: "Sprache",
     legal: "Rechtliches",
     imprint: "Impressum",
