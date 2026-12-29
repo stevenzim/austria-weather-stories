@@ -23,8 +23,8 @@ const RANKINGS = {
   tropicalNights: ["Nights that stayed at 20 °C or more", "count"],
   aboveNormal: ["Furthest above normal", "change"],
   belowNormal: ["Furthest below normal", "change"],
-  wetterThanTypical: ["Most rain against a typical month", "percent"],
-  drierThanTypical: ["Least rain against a typical month", "percent"],
+  wetterThanTypical: ["Most rain against a typical total", "percent"],
+  drierThanTypical: ["Least rain against a typical total", "percent"],
   gustAbove: ["Gust furthest above its average", "kmh"],
   gustBelow: ["Gust furthest below its average", "kmh"],
 };
