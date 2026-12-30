@@ -18,6 +18,7 @@ export default {
     imprint: "Impressum",
     privacy: "Datenschutz",
     processed: "Werte von dieser Website weiterverarbeitet.",
+    translated: "Die deutschen Texte wurden maschinell übersetzt.",
     app: "Die Daten selbst erkunden:",
   },
 };

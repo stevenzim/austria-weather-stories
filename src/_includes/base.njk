@@ -33,7 +33,8 @@
   </main>
   <footer class="foot">
     <p>Datenquelle: GeoSphere Austria - <a href="https://data.hub.geosphere.at">https://data.hub.geosphere.at</a>, <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. {{ w.processed }}</p>
-    {% if site.app %}<p>{{ w.app }} <a href="{{ site.app.url }}">{{ site.app.name }}</a></p>{% endif %}
+    {% if w.translated %}<p>{{ w.translated }}</p>
+    {% endif %}    {% if site.app %}<p>{{ w.app }} <a href="{{ site.app.url }}">{{ site.app.name }}</a></p>{% endif %}
     <nav aria-label="{{ w.legal }}">
       <a href="{{ collections.all | inLang("imprint", lang) }}">{{ w.imprint }}</a>
       <a href="{{ collections.all | inLang("privacy", lang) }}">{{ w.privacy }}</a>
