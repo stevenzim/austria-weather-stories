@@ -1,5 +1,5 @@
 {
   "about": "A word beside a station's name where its place is clear. Checked by hand; it decides nothing. Stations not listed get no word.",
   "summit": ["at.tirol.valluga", "at.salzburg.sonnblick", "at.kaernten.villacher-alpe", "at.salzburg.schmittenhoehe", "at.tirol.brunnenkogel", "at.tirol.hahnenkamm-ehrenbachhoehe", "at.tirol.galzig", "at.salzburg.kolomansberg"],
-  "valley": ["at.tirol.nauders", "at.tirol.virgen", "at.tirol.seefeld", "at.vorarlberg.langen-am-arlberg-14311", "at.tirol.schmirn", "at.tirol.holzgau", "at.tirol.hintertux", "at.tirol.steinach-am-brenner", "at.vorarlberg.mittelberg", "at.tirol.obergurgl", "at.kaernten.mallnitz", "at.tirol.st-leonhard-im-pitztal"]
+  "valley": ["at.tirol.nauders", "at.tirol.virgen", "at.tirol.seefeld", "at.vorarlberg.langen-am-arlberg-14311", "at.tirol.schmirn", "at.tirol.holzgau", "at.tirol.hintertux", "at.tirol.steinach-am-brenner", "at.vorarlberg.mittelberg", "at.tirol.obergurgl", "at.kaernten.mallnitz", "at.tirol.st-leonhard-im-pitztal", "at.tirol.st-anton-am-arlberg", "at.tirol.galtuer", "at.tirol.kals", "at.tirol.umhausen", "at.tirol.neustift-milders"]
 }
