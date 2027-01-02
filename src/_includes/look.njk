@@ -21,7 +21,8 @@
 <link rel="stylesheet" href="/assets/story.css">
 {% else %}<meta name="color-scheme" content="light">
 <link rel="stylesheet" href="/assets/looks/fonts.css">
-<link rel="stylesheet" href="/assets/looks/{{ look }}.css">
+{% if look == "blend" %}<link rel="stylesheet" href="/assets/looks/timetable.css">
+{% endif %}<link rel="stylesheet" href="/assets/looks/{{ look }}.css">
 {% endif %}<link rel="stylesheet" href="/assets/looks/bar.css">
 </head>
 <body class="look-{{ look }}">
@@ -49,7 +50,7 @@
 </div>
 <nav class="looks-bar" aria-label="{{ "Sample looks" if lang == "en" else "Entwürfe" }}">
   <a href="{{ collections.all | inLang("looks", lang) }}"{% if look == "index" %} aria-current="page"{% endif %}>{{ "All" if lang == "en" else "Alle" }}</a>
-  {% for l in looks %}<a href="{{ collections.all | inLang("look-" + l.id, lang) }}"{% if look == l.id %} aria-current="page"{% endif %}>{% if l.no == "0" %}{{ "Today" if lang == "en" else "Heute" }}{% else %}{{ l.no }} {{ l.name[lang] }}{% endif %}</a>
+  {% for l in looks %}<a href="{{ collections.all | inLang("look-" + l.id, lang) }}"{% if look == l.id %} aria-current="page"{% endif %}>{% if l.no == "0" %}{{ "Today" if lang == "en" else "Heute" }}{% else %}{{ l.no }} {{ l.short[lang] }}{% endif %}</a>
   {% endfor %}
 </nav>
 </body>
