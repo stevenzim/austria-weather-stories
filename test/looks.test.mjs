@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { blend } from "../report/looks/blend.mjs";
 import { data } from "../report/looks/data.mjs";
 import { SCALES, step } from "../report/looks/shared.mjs";
 import { timetable } from "../report/looks/timetable.mjs";
@@ -11,7 +12,7 @@ import { checkReport, sameFigures } from "../scripts/lib/report-rules.mjs";
 const json = (name) => JSON.parse(readFileSync(new URL(`../report/looks/sample/${name}.json`, import.meta.url), "utf8"));
 const [figures, text] = [json("figures"), json("text")];
 
-for (const [name, draw] of Object.entries({ timetable, weather, data })) {
+for (const [name, draw] of Object.entries({ timetable, weather, data, blend })) {
   test(`look "${name}": its numbers are the saved figures, in both languages`, () => {
     const [en, de] = ["en", "de"].map((lang) => checkReport(draw(figures, text, lang), figures, lang));
     assert.deepEqual(en.wrong, []);
