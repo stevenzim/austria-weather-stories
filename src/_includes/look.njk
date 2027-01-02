@@ -1,0 +1,56 @@
+{% set w = words[lang] %}{% set other = "de" if lang == "en" else "en" %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>{{ title }}{% if title != site.name[lang] %} · {{ site.name[lang] }}{% endif %}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ site.origin }}{{ page.url | htmlBaseUrl }}">
+{% for l in ["en", "de"] %}<link rel="alternate" hreflang="{{ l }}" href="{{ site.origin }}{{ collections.all | inLang(key, l) | htmlBaseUrl }}">
+{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ site.origin }}{{ collections.all | inLang(key, "en") | htmlBaseUrl }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.name[lang] }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ site.origin }}{{ page.url | htmlBaseUrl }}">
+<meta property="og:locale" content="{{ "de_AT" if lang == "de" else "en_GB" }}">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+{% if look == "now" %}<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/story.css">
+{% else %}<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="/assets/looks/fonts.css">
+<link rel="stylesheet" href="/assets/looks/{{ look }}.css">
+{% endif %}<link rel="stylesheet" href="/assets/looks/bar.css">
+</head>
+<body class="look-{{ look }}">
+<a class="skip" href="#main">{{ w.skip }}</a>
+<div class="wrap">
+  <header class="site">
+    <a class="name" href="{{ collections.all | inLang("home", lang) }}">{{ site.name[lang] }}</a>
+    <nav class="langs" aria-label="{{ w.language }}">
+      {% for l in ["en", "de"] %}{% if l == lang %}<span aria-current="true">{{ l | upper }}</span>{% else %}<a href="{{ collections.all | inLang(key, l) }}" hreflang="{{ l }}" lang="{{ l }}">{{ l | upper }}</a>{% endif %}{% endfor %}
+    </nav>
+  </header>
+  <main id="main">
+{{ content | safe }}
+  </main>
+  <footer class="foot">
+    <p>{{ "A sample, made to choose a design. Not a finished report." if lang == "en" else "Ein Muster zur Auswahl der Gestaltung, kein fertiger Bericht." }}</p>
+    <p>Datenquelle: GeoSphere Austria - <a href="https://data.hub.geosphere.at">https://data.hub.geosphere.at</a>, <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. {{ w.processed }}</p>
+    {% if w.translated %}<p>{{ w.translated }}</p>
+    {% endif %}    {% if site.app %}<p>{{ w.app }} <a href="{{ site.app.url }}">{{ site.app.name }}</a></p>{% endif %}
+    <nav aria-label="{{ w.legal }}">
+      <a href="{{ collections.all | inLang("imprint", lang) }}">{{ w.imprint }}</a>
+      <a href="{{ collections.all | inLang("privacy", lang) }}">{{ w.privacy }}</a>
+    </nav>
+  </footer>
+</div>
+<nav class="looks-bar" aria-label="{{ "Sample looks" if lang == "en" else "Entwürfe" }}">
+  <a href="{{ collections.all | inLang("looks", lang) }}"{% if look == "index" %} aria-current="page"{% endif %}>{{ "All" if lang == "en" else "Alle" }}</a>
+  {% for l in looks %}<a href="{{ collections.all | inLang("look-" + l.id, lang) }}"{% if look == l.id %} aria-current="page"{% endif %}>{% if l.no == "0" %}{{ "Today" if lang == "en" else "Heute" }}{% else %}{{ l.no }} {{ l.name[lang] }}{% endif %}</a>
+  {% endfor %}
+</nav>
+</body>
+</html>

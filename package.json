@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.24.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
     "start": "eleventy --serve --port=8080",
@@ -14,7 +16,11 @@
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.8",
+    "@fontsource/archivo-narrow": "6.0.2",
+    "@fontsource/figtree": "6.0.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/lato": "6.0.2",
+    "@fontsource/playfair-display": "6.0.2",
     "@fontsource/source-sans-3": "5.3.2",
     "@fontsource/young-serif": "5.3.1"
   }

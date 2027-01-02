@@ -8,6 +8,18 @@ const TOP = [
   ["tropicalNights", "Most nights that stayed at 20 °C or more", "Meiste Nächte, in denen es nie unter 20 °C ging"],
 ];
 
+/** Where the year stands among all years at the stations with at least half a century of data. */
+export function historyOf(figures, say) {
+  const [many, open, left] = figures.long.first ? ["long.first", "long.provisional", figures.long.provisional] : ["long.ten", "long.tenProvisional", figures.long.tenProvisional];
+  const provisional = left
+    ? ` ${say(`At {${open}|count} of these {${many}|count} stations, the year holds days that are not fully checked yet.`, `An {${open}|count} dieser {${many}|count} Stationen enthält das Jahr Tage, die noch nicht vollständig geprüft sind.`)}`
+    : "";
+  const shared = figures.long.shared ? ` ${say("At {long.shared|count} of them it shares the place with an earlier year.", "An {long.shared|count} davon teilt es sich den Platz mit einem früheren Jahr.")}` : "";
+  return figures.long.first
+    ? say("It was the warmest year on record at {long.first|count} of the {long.of|count} stations with at least half a century of data.", "Es war das wärmste Jahr der Messreihe an {long.first|count} der {long.of|count} Stationen mit Daten aus mindestens einem halben Jahrhundert.") + shared + provisional
+    : say("It was among the ten warmest years at {long.ten|count} of the {long.of|count} stations with at least half a century of data, and the warmest at none.", "An {long.ten|count} der {long.of|count} Stationen mit Daten aus mindestens einem halben Jahrhundert zählte es zu den zehn wärmsten Jahren, an keiner war es das wärmste.") + provisional;
+}
+
 export function yearPage(figures, text, lang) {
   const { say, own, fig, pick, value, extremes, tile, nation, notice, cards, note, oddity, notes } = parts(figures, text, lang);
   const year = figures.period;
@@ -26,14 +38,7 @@ export function yearPage(figures, text, lang) {
     nation("heat", "gust", "kmh", "The strongest gust", "Die stärkste Böe"),
   ];
 
-  const [many, open, left] = figures.long.first ? ["long.first", "long.provisional", figures.long.provisional] : ["long.ten", "long.tenProvisional", figures.long.tenProvisional];
-  const provisional = left
-    ? ` ${say(`At {${open}|count} of these {${many}|count} stations, the year holds days that are not fully checked yet.`, `An {${open}|count} dieser {${many}|count} Stationen enthält das Jahr Tage, die noch nicht vollständig geprüft sind.`)}`
-    : "";
-  const shared = figures.long.shared ? ` ${say("At {long.shared|count} of them it shares the place with an earlier year.", "An {long.shared|count} davon teilt es sich den Platz mit einem früheren Jahr.")}` : "";
-  const history = figures.long.first
-    ? say("It was the warmest year on record at {long.first|count} of the {long.of|count} stations with at least half a century of data.", "Es war das wärmste Jahr der Messreihe an {long.first|count} der {long.of|count} Stationen mit Daten aus mindestens einem halben Jahrhundert.") + shared + provisional
-    : say("It was among the ten warmest years at {long.ten|count} of the {long.of|count} stations with at least half a century of data, and the warmest at none.", "An {long.ten|count} der {long.of|count} Stationen mit Daten aus mindestens einem halben Jahrhundert zählte es zu den zehn wärmsten Jahren, an keiner war es das wärmste.") + provisional;
+  const history = historyOf(figures, say);
 
   const summer = TOP.map(([key, en, de]) => {
     const r = figures.austria.below[key];

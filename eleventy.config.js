@@ -15,12 +15,17 @@ const fontFiles = {
     "source-sans-3-latin-700-normal",
   ],
   "ibm-plex-mono": ["ibm-plex-mono-latin-400-normal", "ibm-plex-mono-latin-500-normal"],
+  // for the sample looks under /looks/; what the chosen look does not use goes again
+  "archivo-narrow": ["archivo-narrow-latin-400-normal", "archivo-narrow-latin-700-normal"],
+  figtree: ["figtree-latin-400-normal", "figtree-latin-600-normal", "figtree-latin-800-normal"],
+  lato: ["lato-latin-400-normal", "lato-latin-700-normal"],
+  "playfair-display": ["playfair-display-latin-600-normal"],
 };
 
 export default function (config) {
   config.addPlugin(EleventyHtmlBasePlugin);
 
-  config.addPassthroughCopy({ "src/assets/*.css": "assets", "src/assets/*.svg": "assets" });
+  config.addPassthroughCopy({ "src/assets/*.css": "assets", "src/assets/*.svg": "assets", "src/assets/looks/*": "assets/looks" });
   for (const [pkg, files] of Object.entries(fontFiles)) {
     for (const f of files) {
       config.addPassthroughCopy({ [`${FONTS}/${pkg}/files/${f}.woff2`]: `assets/fonts/${f}.woff2` });

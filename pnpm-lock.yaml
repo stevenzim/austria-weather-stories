@@ -11,9 +11,21 @@ importers:
       '@11ty/eleventy':
         specifier: 3.1.8
         version: 3.1.8
+      '@fontsource/archivo-narrow':
+        specifier: 6.0.2
+        version: 6.0.2
+      '@fontsource/figtree':
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource/ibm-plex-mono':
         specifier: 5.3.2
         version: 5.3.2
+      '@fontsource/lato':
+        specifier: 6.0.2
+        version: 6.0.2
+      '@fontsource/playfair-display':
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/source-sans-3':
         specifier: 5.3.2
         version: 5.3.2
@@ -67,8 +79,20 @@ packages:
     resolution: {integrity: sha512-+mdqG79jXufZnY0nD/ZWOsT7i8lxqXRtaO0TotpV4fD3qrHlPonEz2izTsbENAlzpsq5+QpwuHnH4RZoalx44g==}
     engines: {node: '>=18'}
 
+  '@fontsource/archivo-narrow@6.0.2':
+    resolution: {integrity: sha512-zQkWgAV8BC4pWZnTe1Ep85546equYE6QSCYpnEKDDDE/MdSoQQTr1TsBvRkWHZx5nZwgcDZavSm8V4Zpb2aKPg==}
+
+  '@fontsource/figtree@6.0.1':
+    resolution: {integrity: sha512-FvXGVw2Ue4GK0yrm5UTNtlyJ08qYi5OQIzj6jpVBXi33CPnSFzvWaBBUmdA8CEjrVsOANd2UJ7QSmzTLnQJtrA==}
+
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
+
+  '@fontsource/lato@6.0.2':
+    resolution: {integrity: sha512-3+imT9z3aL//HXctq9Z4sEyDZir4cETVosMkTs6bNHwqoTvpEElr/PHp84CrS6IibByUYsFEVGW97n+iwG34pg==}
+
+  '@fontsource/playfair-display@6.0.2':
+    resolution: {integrity: sha512-OFCgpdrBzd8ULeo39qC5/mvTqlfmiWdJ0ZRoJHAyrHDXI48IrqKRTCPdlRUMdwD/nJ9o1nG72LHq7gNip7x8Iw==}
 
   '@fontsource/source-sans-3@5.3.2':
     resolution: {integrity: sha512-outzgu8IAX3zQ/YI5IxjDQ1Ibg7ksY/2lsqF2IoLWcy7awDHm6SuPVJCoqpLak8RIQbWvzqJqcx0b9tY8PSQKg==}
@@ -592,7 +616,15 @@ snapshots:
       junk: 3.1.0
       slash: 3.0.0
 
+  '@fontsource/archivo-narrow@6.0.2': {}
+
+  '@fontsource/figtree@6.0.1': {}
+
   '@fontsource/ibm-plex-mono@5.3.2': {}
+
+  '@fontsource/lato@6.0.2': {}
+
+  '@fontsource/playfair-display@6.0.2': {}
 
   '@fontsource/source-sans-3@5.3.2': {}
 

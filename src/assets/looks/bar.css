@@ -1,0 +1,8 @@
+/* The bar that switches between the sample looks. It belongs to none of them. */
+body { padding-bottom: 72px !important; }
+.looks-bar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: flex; justify-content: safe center; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); background: #1b1b1f; font: 600 14px/1.2 system-ui, sans-serif; }
+.looks-bar::-webkit-scrollbar { display: none; }
+.looks-bar a { flex: none; display: flex; align-items: center; min-height: 40px; padding: 0 9px; border-radius: 6px; color: #fff; text-decoration: none; white-space: nowrap; }
+.looks-bar a[aria-current] { background: #fff; color: #1b1b1f; }
+.looks-bar a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+@media (max-width: 420px) { .looks-bar { gap: 0; font-size: 12.5px; } .looks-bar a { padding: 0 6px; } }

@@ -1,0 +1,18 @@
+---
+layout: look.njk
+sample: true
+permalink: /looks/
+key: looks
+lang: en
+look: index
+title: Three looks for the reports
+description: Three ways the weather reports could look, shown on the same report.
+---
+<div class="choice"><h1>{{ title }}</h1>
+<p>Each shows the same report on 2025, with the same figures. Open one, then switch between them with the bar at the bottom of the screen.</p>
+<ul>
+{% for l in looks %}<li><a href="{{ collections.all | inLang("look-" + l.id, lang) }}">
+  <img src="/assets/looks/{{ l.id }}-{{ lang }}.webp" alt="" width="380" height="560">
+  <span><b>{% if l.no != "0" %}{{ l.no }}. {% endif %}{{ l.name[lang] }}</b><span>{{ l.about[lang] }}</span>{% if l.good[lang] %}<i>{{ l.good[lang] }}</i>{% endif %}</span>
+</a></li>
+{% endfor %}</ul></div>
