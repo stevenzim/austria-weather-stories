@@ -6,7 +6,7 @@ import { typedNumbers, write } from "../../report/page/say.mjs";
 
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&nbsp;/g, "\u00a0").replace(/&amp;/g, "&");
 const MARKED = /<(span|text)\b[^>]*\bdata-f="([^"]+)" data-u="([a-z]+)"[^>]*>([^<]*)<\/\1>/g;
-const AXIS = /<text\b[^>]*\bdata-axis=""[^>]*>[^<]*<\/text>/g;
+const AXIS = /<(text|span)\b[^>]*\bdata-axis=""[^>]*>[^<]*<\/\1>/g;
 
 /** The article of a report's page, or null where the page is not a report. */
 export function article(html) {

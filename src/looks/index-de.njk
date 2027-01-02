@@ -1,0 +1,18 @@
+---
+layout: look.njk
+sample: true
+permalink: /de/looks/
+key: looks
+lang: de
+look: index
+title: Drei Entwürfe für die Berichte
+description: Drei Möglichkeiten, wie die Wetterberichte aussehen könnten, gezeigt am selben Bericht.
+---
+<div class="choice"><h1>{{ title }}</h1>
+<p>Jeder zeigt denselben Bericht über 2025 mit denselben Zahlen. Öffnen Sie einen und wechseln Sie mit der Leiste am unteren Bildschirmrand.</p>
+<ul>
+{% for l in looks %}<li><a href="{{ collections.all | inLang("look-" + l.id, lang) }}">
+  <img src="/assets/looks/{{ l.id }}-{{ lang }}.webp" alt="" width="380" height="560">
+  <span><b>{% if l.no != "0" %}{{ l.no }}. {% endif %}{{ l.name[lang] }}</b><span>{{ l.about[lang] }}</span>{% if l.good[lang] %}<i>{{ l.good[lang] }}</i>{% endif %}</span>
+</a></li>
+{% endfor %}</ul></div>

@@ -1,0 +1,17 @@
+/* The page that lists the sample looks. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #1b1b1f; font: 400 17px/1.5 "Figtree", system-ui, sans-serif; }
+.skip { position: absolute; left: -9999px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 16px; }
+.site { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.site .name { font-weight: 600; color: inherit; text-decoration: none; }
+.langs > * { padding: 6px 8px; color: inherit; } .langs [aria-current] { font-weight: 800; }
+h1 { margin: 28px 0 8px; font-size: clamp(1.9rem, 6vw, 2.8rem); line-height: 1.1; font-weight: 800; text-wrap: balance; }
+.choice > p { max-width: 60ch; margin: 0 0 24px; }
+.choice ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.choice li a { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; height: 100%; padding: 12px; border: 1px solid #d5d5da; border-radius: 10px; color: inherit; text-decoration: none; }
+.choice li a:hover, .choice li a:focus-visible { border-color: #1b1b1f; }
+.choice img { width: 100%; height: auto; border: 1px solid #e3e3e8; border-radius: 6px; }
+.choice li span { display: grid; gap: 6px; align-content: start; font-size: 15.5px; line-height: 1.42; }
+.choice b { font-size: 1.3rem; line-height: 1.2; font-weight: 800; } .choice i { font-style: normal; font-weight: 600; }
+.foot { margin-top: 32px; font-size: 14px; } .foot p { margin: 0 0 6px; } .foot a { color: inherit; } .foot nav { display: flex; gap: 16px; }

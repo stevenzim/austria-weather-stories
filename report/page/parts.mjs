@@ -11,7 +11,7 @@ const SIDES = {
   below: { en: "Below 1,000 m", de: "Unter 1.000 m" },
   above: { en: "1,000 m and up", de: "Ab 1.000 m" },
 };
-const ROWS = [
+export const ROWS = [
   ["warmest", "Warmest", "Am wärmsten", "temp"],
   ["coldest", "Coldest", "Am kältesten", "temp"],
   ["hottestDay", "Highest temperature", "Höchste Temperatur", "temp"],
@@ -21,9 +21,9 @@ const ROWS = [
   ["wettestDay", "Most rain in a day", "Meister Niederschlag an einem Tag", "mm"],
   ["gust", "Strongest gust", "Stärkste Böe", "kmh"],
 ];
-const CARD = ["warmest", "coldest", "wettest", "driest", "gust"];
+export const CARD = ["warmest", "coldest", "wettest", "driest", "gust"];
 /** What a card says where one or two stations leave no ranking. */
-const FEW = [
+export const FEW = [
   ["warmest", "Mean temperature", "Mitteltemperatur", "temp"],
   ["wettest", "Rain and melted snow", "Niederschlag", "mm"],
   ["gust", "Strongest gust", "Stärkste Böe", "kmh"],
@@ -98,5 +98,5 @@ export function parts(figures, text, lang) {
 ${corrections(text, lang)}
 <p>${say("Average means the average of 1991–2020 at the same station. Gauges catch too little in wind and snow. Stations have moved and got new instruments; the figures are not adjusted for that.",
     "Mittel heißt das Mittel 1991–2020 derselben Station. Messgeräte fangen bei Wind und Schnee zu wenig auf. Stationen wurden verlegt und bekamen neue Geräte; um solche Brüche sind die Werte nicht bereinigt.")} <a href="${pick("/how-we-count/", "/de/wie-wir-zaehlen/")}">${pick("How we count", "Wie wir zählen")}</a></p></div>`;
-  return { say, own, fig, pick, value, extremes, tile, nation, notice, cards, note, oddity, notes };
+  return { say, own, fig, pick, value, station, mixed, extremes, tile, nation, notice, cards, note, oddity, notes };
 }
